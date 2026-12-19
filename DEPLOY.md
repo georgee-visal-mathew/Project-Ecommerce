@@ -10,7 +10,12 @@ Render is set up out of the box through [`render.yaml`](render.yaml).
    order on the live site, then switch to live keys (Razorpay needs your business
    KYC approved for live mode).
 2. **Your own images.** Replace banner and product photos you don't have the rights to.
-3. **Push your latest code to GitHub** — Render deploys from the repository.
+3. **Read the policy pages** (`/terms`, `/privacy`, `/refund-policy`, `/shipping-policy`,
+   `/contact`) and make sure they match how you actually run the shop: return window,
+   delivery times, what can't be returned. The wording lives in `ecommerce/templates/policies/`;
+   numbers like the return window are settings (see `.env.example`). They're a sensible
+   starting point, not legal advice: have them checked if you're unsure.
+4. **Push your latest code to GitHub** — Render deploys from the repository.
 
 ## Deploy on Render
 
@@ -26,6 +31,10 @@ Render is set up out of the box through [`render.yaml`](render.yaml).
    |---|---|
    | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Your new Razorpay keys |
    | `RAZORPAY_WEBHOOK_SECRET` | A long random string you make up (e.g. from a password generator). You'll paste the same one into Razorpay in step 6. |
+   | `SHOP_LEGAL_NAME` | Your registered business name (or your own name, if you're a sole trader) |
+   | `SHOP_EMAIL` / `SHOP_PHONE` | The support email and phone customers should use |
+   | `SHOP_ADDRESS` | Your full business address |
+   | `SHOP_JURISDICTION_CITY` | The city whose courts handle disputes (usually where the business is registered) |
    | `DJANGO_SUPERUSER_USERNAME` | The admin login you want |
    | `DJANGO_SUPERUSER_EMAIL` | Your email |
    | `DJANGO_SUPERUSER_PASSWORD` | A strong password (used only the first time, to create the admin) |

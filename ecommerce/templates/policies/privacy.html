@@ -1,0 +1,61 @@
+{% extends 'policies/_layout.html' %}
+{% block page_title %}Privacy Policy{% endblock %}
+{% block heading %}Privacy Policy{% endblock %}
+{% block body %}
+<p>This policy explains what personal information {% include 'policies/_business.html' %} ("we", "us")
+collects through {{ shop.name }}, why, and the choices you have.</p>
+
+<h2>What we collect</h2>
+<ul>
+    <li><strong>Account details:</strong> your username, first and last name, email address and password.
+        Passwords are stored in a scrambled (hashed) form; we can't see them.</li>
+    <li><strong>Order details:</strong> the products you order, your phone number, delivery address,
+        pincode and landmark.</li>
+    <li><strong>Payment references:</strong> payments are handled by our payment partner, Razorpay.
+        We receive and keep Razorpay's order and payment reference numbers and the amount paid.
+        <strong>We never see or store your card, UPI or bank details.</strong></li>
+    <li><strong>Technical information:</strong> like most websites, our servers record basic request
+        information such as your IP address and browser type, used to keep the site running and secure.</li>
+</ul>
+
+<h2>How we use it</h2>
+<ul>
+    <li>To create and manage your account.</li>
+    <li>To process, deliver and support your orders, including contacting you about them.</li>
+    <li>To handle cancellations, returns and refunds.</li>
+    <li>To prevent fraud and keep the site secure.</li>
+    <li>To meet legal, tax and accounting requirements.</li>
+</ul>
+<p>We don't sell your personal information, and we don't use it for third-party advertising.</p>
+
+<h2>Who we share it with</h2>
+<ul>
+    <li><strong>Razorpay</strong>, to take payments. Razorpay handles your payment details under its own privacy policy.</li>
+    <li><strong>Delivery partners</strong>, who receive your name, phone number and address to deliver your order.</li>
+    <li><strong>Our hosting provider</strong>, which stores the site's data on our behalf.</li>
+    <li>Authorities, when the law requires it.</li>
+</ul>
+<p>Our pages also load styling and icons from public content networks (jsDelivr and cdnjs) and the
+payment window from Razorpay; these services receive your IP address when your browser loads them.</p>
+
+<h2>Cookies</h2>
+<p>We use only the cookies needed for the site to work: one to keep you logged in and your cart
+available, and one that protects forms against misuse. We don't use advertising or tracking cookies.</p>
+
+<h2>How long we keep it</h2>
+<p>We keep your account details while your account is open. We keep order and payment records for
+as long as needed to provide support and to meet legal, tax and accounting requirements.</p>
+
+<h2>Your choices and rights</h2>
+<p>You can ask us to give you a copy of your personal information, correct it, or delete your account,
+and you can withdraw consent where we rely on it. Some order records may need to be kept for legal
+reasons even after an account is deleted. To make a request, or if you have a concern about how we
+handle your data, contact us at {% include 'policies/_contact_line.html' %}.</p>
+
+<h2>Security</h2>
+<p>We use encrypted connections (HTTPS), store passwords in hashed form, and limit who can access
+customer data. No system is completely secure, but we work to protect your information.</p>
+
+<h2>Changes</h2>
+<p>We may update this policy. The date at the top shows when it last changed.</p>
+{% endblock %}

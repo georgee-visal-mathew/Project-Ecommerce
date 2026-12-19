@@ -1,0 +1,24 @@
+{% extends 'policies/_layout.html' %}
+{% block page_title %}Contact Us{% endblock %}
+{% block heading %}Contact Us{% endblock %}
+{% block body %}
+<p>Questions about an order, a refund or anything else? We're happy to help.</p>
+
+<table class="table table-borderless" style="max-width: 600px;">
+    <tr><th scope="row" style="width: 35%;">Business</th><td>{% include 'policies/_business.html' %}</td></tr>
+    <tr><th scope="row">Email</th>
+        <td>{% if shop.email %}<a href="mailto:{{ shop.email }}">{{ shop.email }}</a>{% else %}<span class="missing">[contact email]</span>{% endif %}</td></tr>
+    <tr><th scope="row">Phone</th>
+        <td>{% if shop.phone %}<a href="tel:{{ shop.phone|cut:' ' }}">{{ shop.phone }}</a>{% else %}<span class="missing">[phone number]</span>{% endif %}</td></tr>
+    <tr><th scope="row">Address</th>
+        <td>{% if shop.address %}{{ shop.address|linebreaksbr }}{% else %}<span class="missing">[registered address]</span>{% endif %}</td></tr>
+    {% if shop.gstin %}<tr><th scope="row">GSTIN</th><td>{{ shop.gstin }}</td></tr>{% endif %}
+    <tr><th scope="row">Support hours</th><td>{{ shop.support_hours }}</td></tr>
+</table>
+
+<p>We aim to reply within one business day. For questions about an order, please include
+your order date and the email address on your account.</p>
+
+<p>See also our <a href="{% url 'shop:shipping' %}">Shipping Policy</a> and
+<a href="{% url 'shop:refunds' %}">Cancellation &amp; Refund Policy</a>.</p>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'policies/_layout.html' %}
+{% block page_title %}Shipping Policy{% endblock %}
+{% block heading %}Shipping Policy{% endblock %}
+{% block body %}
+<p>This policy explains how {% include 'policies/_business.html' %} ("we", "us") delivers orders
+placed on {{ shop.name }}.</p>
+
+<h2>Where we deliver</h2>
+<p>We deliver to addresses within India. Please make sure the address, pincode and phone number you
+enter at checkout are correct; we can't be responsible for delays caused by incorrect details.</p>
+
+<h2>Shipping charges</h2>
+<p>Delivery is included in the price shown. There are no extra shipping charges at checkout.</p>
+
+<h2>Delivery times</h2>
+<ul>
+    <li>Orders are usually dispatched within <strong>{{ shop.dispatch_days }}</strong> after payment is confirmed.</li>
+    <li>Delivery normally takes <strong>{{ shop.shipping_days }}</strong> after dispatch, depending on your location.</li>
+    <li>Delivery may take longer during sales, holidays, bad weather or other events outside our control.
+        We'll contact you if your order is significantly delayed.</li>
+</ul>
+
+<h2>Tracking your order</h2>
+<p>You can see your orders and their delivery status under <strong>My Orders</strong> after logging in.</p>
+
+<h2>Damaged or missing items</h2>
+<p>If your package arrives damaged or something is missing, contact us at {% include 'policies/_contact_line.html' %}
+within 48 hours of delivery, with photos of the package and items. See our
+<a href="{% url 'shop:refunds' %}">Cancellation &amp; Refund Policy</a> for what happens next.</p>
+
+<h2>Contact</h2>
+<p>Questions about delivery? Reach us at {% include 'policies/_contact_line.html' %}.</p>
+{% endblock %}

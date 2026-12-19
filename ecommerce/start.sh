@@ -2,6 +2,9 @@
 # Runs every time the site starts on the server.
 set -o errexit
 
+# Print any settings problems (e.g. missing business details) to the log; never blocks start-up.
+python manage.py check --deploy --fail-level CRITICAL || true
+
 # Bring the database up to date, and fill it with the starting catalogue if it's empty.
 python manage.py migrate --no-input
 python manage.py seed_catalog

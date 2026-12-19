@@ -85,9 +85,15 @@
     </main>
 <br>
 <footer class="footer bg-light mt-auto py-3">
-    <div class="container-fluid" style="height:100px; width:100%;">
-
-        <center><p class="mt-5">Copyright ©2024 ShOpkart. All Rights Reserved</p></center>
+    <div class="container-fluid text-center py-3">
+        <nav aria-label="Policies" class="mb-2">
+            <a class="link-secondary mx-2" href="{% url 'shop:contact' %}">Contact Us</a>
+            <a class="link-secondary mx-2" href="{% url 'shop:shipping' %}">Shipping</a>
+            <a class="link-secondary mx-2" href="{% url 'shop:refunds' %}">Cancellation &amp; Refunds</a>
+            <a class="link-secondary mx-2" href="{% url 'shop:terms' %}">Terms &amp; Conditions</a>
+            <a class="link-secondary mx-2" href="{% url 'shop:privacy' %}">Privacy Policy</a>
+        </nav>
+        <p class="mb-0">Copyright © {% now "Y" %} {% if shop.legal_name %}{{ shop.legal_name }}{% else %}{{ shop.name }}{% endif %}. All Rights Reserved</p>
     </div>
 </footer>
     </div>

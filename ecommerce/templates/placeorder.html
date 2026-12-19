@@ -20,6 +20,9 @@
         <div class="mb-3">
     <label class="form-label text-light">Landmark</label>
     <input class="form-control" type="text" maxlength="30" placeholder="Enter Nearest Landmark" name="lm" value="{{form.lm}}"></div>
+        <p class="small text-light">By continuing, you agree to our <a class="link-warning" href="{% url 'shop:terms' %}">Terms</a>,
+            <a class="link-warning" href="{% url 'shop:shipping' %}">Shipping</a> and
+            <a class="link-warning" href="{% url 'shop:refunds' %}">Cancellation &amp; Refund</a> policies.</p>
         <div class="mb-3">
     <input class="form-control btn-warning" type="submit" value="Continue"></div>
 </form>

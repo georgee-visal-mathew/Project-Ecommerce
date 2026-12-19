@@ -27,6 +27,8 @@
         <div class="mb-3">
                    <label class="form-label">Email</label>
     <input class="form-control" type="email" placeholder="Enter email" name="em" value="{{form.em}}" required></div>
+        <p class="small text-muted">By signing up, you agree to our <a href="{% url 'shop:terms' %}">Terms &amp; Conditions</a>
+            and <a href="{% url 'shop:privacy' %}">Privacy Policy</a>.</p>
         <div class="mb-3">
     <input class="form-control btn-warning" type="submit" value="Sign Up"></div>
 </form>

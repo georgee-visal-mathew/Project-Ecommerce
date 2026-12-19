@@ -36,6 +36,17 @@ services:
         sync: false
       - key: RAZORPAY_WEBHOOK_SECRET
         sync: false
+      # Business details for the Contact and policy pages:
+      - key: SHOP_LEGAL_NAME
+        sync: false
+      - key: SHOP_EMAIL
+        sync: false
+      - key: SHOP_PHONE
+        sync: false
+      - key: SHOP_ADDRESS
+        sync: false
+      - key: SHOP_JURISDICTION_CITY
+        sync: false
       - key: DJANGO_SUPERUSER_USERNAME
         sync: false
       - key: DJANGO_SUPERUSER_EMAIL

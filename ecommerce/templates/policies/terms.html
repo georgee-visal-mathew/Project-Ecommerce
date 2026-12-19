@@ -1,0 +1,55 @@
+{% extends 'policies/_layout.html' %}
+{% block page_title %}Terms &amp; Conditions{% endblock %}
+{% block heading %}Terms &amp; Conditions{% endblock %}
+{% block body %}
+<p>These terms apply when you use {{ shop.name }} (the "site"), run by {% include 'policies/_business.html' %}
+("we", "us"). By creating an account or placing an order, you agree to them.</p>
+
+<h2>Your account</h2>
+<ul>
+    <li>You must give accurate information and keep your password private. You're responsible for activity on your account.</li>
+    <li>You must be at least 18, or use the site with the involvement of a parent or guardian.</li>
+    <li>We may suspend accounts that are used for fraud or misuse of the site.</li>
+</ul>
+
+<h2>Products and prices</h2>
+<ul>
+    <li>We try to describe products and show prices accurately. Product images are for illustration and may differ slightly.</li>
+    <li>Prices are in Indian Rupees (₹) and include applicable taxes unless stated otherwise.</li>
+    <li>If a product is listed at a clearly wrong price, or becomes unavailable, we may cancel the order and refund you in full.</li>
+</ul>
+
+<h2>Orders and payment</h2>
+<ul>
+    <li>Your order is confirmed once payment succeeds. You can see confirmed orders under <strong>My Orders</strong>.</li>
+    <li>Payments are processed securely by Razorpay. We don't store your card, UPI or bank details.</li>
+    <li>We may refuse or cancel an order if we suspect fraud, if the item is out of stock, or if we can't deliver to the address given.</li>
+</ul>
+
+<h2>Delivery, cancellations and returns</h2>
+<p>Delivery is covered by our <a href="{% url 'shop:shipping' %}">Shipping Policy</a>. Cancellations, returns
+and refunds are covered by our <a href="{% url 'shop:refunds' %}">Cancellation &amp; Refund Policy</a>.
+Both form part of these terms.</p>
+
+<h2>Using the site</h2>
+<p>Don't misuse the site: for example, by trying to break its security, interfering with other users,
+or copying its content for commercial use without permission.</p>
+
+<h2>Liability</h2>
+<p>We aren't responsible for delays or failures caused by events outside our reasonable control.
+To the extent the law allows, our liability for any order is limited to the amount you paid for it.
+Nothing in these terms limits your rights under consumer protection law.</p>
+
+<h2>Privacy</h2>
+<p>How we handle your personal information is explained in our <a href="{% url 'shop:privacy' %}">Privacy Policy</a>.</p>
+
+<h2>Governing law</h2>
+<p>These terms are governed by the laws of India. Disputes are subject to the courts of
+{% if shop.jurisdiction %}{{ shop.jurisdiction }}{% else %}<span class="missing">[city]</span>{% endif %}.</p>
+
+<h2>Changes</h2>
+<p>We may update these terms. The version shown when you place an order applies to that order.</p>
+
+<h2>Contact</h2>
+<p>Questions about these terms? Contact us at {% include 'policies/_contact_line.html' %}.</p>
+{% endblock %}

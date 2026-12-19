@@ -51,6 +51,24 @@ RAZORPAY_KEY_SECRET = os.environ.get('RAZORPAY_KEY_SECRET', '')
 # Set in Razorpay Dashboard > Webhooks; lets Razorpay confirm payments directly to the server.
 RAZORPAY_WEBHOOK_SECRET = os.environ.get('RAZORPAY_WEBHOOK_SECRET', '')
 
+# Business details shown on the Contact and policy pages (and checked by Razorpay).
+SHOP = {
+    'name': os.environ.get('SHOP_NAME', 'ShOpkart'),
+    'legal_name': os.environ.get('SHOP_LEGAL_NAME', ''),          # registered business / owner name
+    'email': os.environ.get('SHOP_EMAIL', ''),
+    'phone': os.environ.get('SHOP_PHONE', ''),
+    'address': os.environ.get('SHOP_ADDRESS', ''),                # full postal address
+    'jurisdiction': os.environ.get('SHOP_JURISDICTION_CITY', ''),  # city whose courts handle disputes
+    'gstin': os.environ.get('SHOP_GSTIN', ''),                    # optional
+    'support_hours': os.environ.get('SHOP_SUPPORT_HOURS', 'Monday to Saturday, 10 AM to 6 PM IST'),
+    'return_days': int(os.environ.get('SHOP_RETURN_DAYS', '7')),
+    'shipping_days': os.environ.get('SHOP_SHIPPING_DAYS', '3 to 7 business days'),
+    'dispatch_days': os.environ.get('SHOP_DISPATCH_DAYS', '1 to 2 business days'),
+    'refund_days': os.environ.get('SHOP_REFUND_DAYS', '5 to 7 business days'),
+    'policy_date': os.environ.get('SHOP_POLICY_DATE', '19 December 2026'),
+}
+SHOP_REQUIRED_DETAILS = ('legal_name', 'email', 'phone', 'address', 'jurisdiction')
+
 if not DEBUG:
     # The live site should only be reachable over HTTPS.
     SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', 'True').lower() in ('1', 'true', 'yes')
@@ -98,6 +116,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'shop.context_processors.links',
+                'shop.context_processors.shop_info',
                 'cart.context_processors.cart_item',
                 'cart.context_processors.count_item'
             ],

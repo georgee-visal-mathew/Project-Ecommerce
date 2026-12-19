@@ -1,6 +1,9 @@
+from django.conf import settings
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
+
+from shop.checks import shop_details_check
 
 from shop.models import Categories, Product
 
@@ -28,6 +31,50 @@ class ShopPagesTests(TestCase):
 
     def test_search_without_query_does_not_crash(self):
         self.assertEqual(self.client.post(reverse('search:search_products'), {}).status_code, 200)
+
+
+POLICY_PAGES = ('shop:terms', 'shop:privacy', 'shop:refunds', 'shop:shipping', 'shop:contact')
+FILLED = {**settings.SHOP, 'legal_name': 'Test Traders', 'email': 'help@test-traders.example',
+          'phone': '+91 90000 00000', 'address': '1 Test Road, Kochi 682001', 'jurisdiction': 'Kochi'}
+EMPTY = {**settings.SHOP, **{k: '' for k in settings.SHOP_REQUIRED_DETAILS}}
+
+
+class PolicyPagesTests(TestCase):
+    @override_settings(SHOP=FILLED)
+    def test_pages_show_business_details(self):
+        for name in POLICY_PAGES:
+            resp = self.client.get(reverse(name))
+            self.assertEqual(resp.status_code, 200, name)
+            self.assertNotContains(resp, 'class="missing"')
+        contact = self.client.get(reverse('shop:contact'))
+        for value in ('Test Traders', 'help@test-traders.example', '+91 90000 00000', '1 Test Road'):
+            self.assertContains(contact, value)
+        self.assertContains(self.client.get(reverse('shop:terms')), 'courts of\nKochi')
+        self.assertContains(self.client.get(reverse('shop:refunds')), '7 days of delivery')
+
+    @override_settings(SHOP=EMPTY)
+    def test_missing_details_show_placeholders(self):
+        resp = self.client.get(reverse('shop:contact'))
+        self.assertContains(resp, '[contact email]')
+        self.assertContains(resp, '[business name]')
+
+    def test_footer_links_on_every_page(self):
+        resp = self.client.get(reverse('shop:category'))
+        for name in POLICY_PAGES:
+            self.assertContains(resp, f'href="{reverse(name)}"')
+
+    def test_signup_mentions_terms(self):
+        self.assertContains(self.client.get(reverse('shop:register')), reverse('shop:privacy'))
+
+    @override_settings(SHOP=EMPTY)
+    def test_deploy_check_warns_when_details_missing(self):
+        warnings = shop_details_check(None)
+        self.assertEqual([w.id for w in warnings], ['shop.W001'])
+        self.assertIn('SHOP_EMAIL', warnings[0].msg)
+
+    @override_settings(SHOP=FILLED)
+    def test_deploy_check_quiet_when_details_set(self):
+        self.assertEqual(shop_details_check(None), [])
 
 
 class AccountTests(TestCase):

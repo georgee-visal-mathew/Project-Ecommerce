@@ -16,8 +16,14 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from django.views.generic import TemplateView
 from shop import views
 app_name='shop'
+
+
+def page(template):
+    return TemplateView.as_view(template_name=f'policies/{template}.html')
+
 
 urlpatterns = [
     path('',views.category,name='category'),
@@ -26,4 +32,9 @@ urlpatterns = [
     path('register',views.register,name="register"),
     path('userlogin',views.user_login,name='userlogin'),
     path('userlogout',views.user_logout,name='userlogout'),
+    path('terms',page('terms'),name='terms'),
+    path('privacy',page('privacy'),name='privacy'),
+    path('refund-policy',page('refunds'),name='refunds'),
+    path('shipping-policy',page('shipping'),name='shipping'),
+    path('contact',page('contact'),name='contact'),
 ]

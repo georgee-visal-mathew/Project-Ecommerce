@@ -1,0 +1,42 @@
+{% extends 'policies/_layout.html' %}
+{% block page_title %}Cancellation &amp; Refund Policy{% endblock %}
+{% block heading %}Cancellation &amp; Refund Policy{% endblock %}
+{% block body %}
+<p>This policy explains how to cancel an order or return an item bought from {{ shop.name }},
+run by {% include 'policies/_business.html' %}.</p>
+
+<h2>Cancelling an order</h2>
+<ul>
+    <li>You can cancel an order <strong>before it is dispatched</strong> by contacting us at
+        {% include 'policies/_contact_line.html' %}. We'll refund the full amount.</li>
+    <li>Once an order has been dispatched it can't be cancelled, but you can return it after delivery as described below.</li>
+    <li>We may cancel an order if an item is out of stock, the delivery address can't be served, or we suspect fraud.
+        If we cancel, you'll receive a full refund.</li>
+</ul>
+
+<h2>Returns</h2>
+<ul>
+    <li>You can ask to return an item within <strong>{{ shop.return_days }} days of delivery</strong> if it is
+        damaged, defective, or not what you ordered.</li>
+    <li>Items must be unused, in their original packaging, with all tags, accessories and the invoice.</li>
+    <li>For hygiene and safety reasons, we can't accept returns of opened food and beverage products,
+        personal care items, or items marked as non-returnable on the product page, unless they arrived damaged or defective.</li>
+    <li>To start a return, contact us at {% include 'policies/_contact_line.html' %} with your order details
+        and photos of the item. We'll tell you how to send it back or arrange a pickup.</li>
+</ul>
+
+<h2>Refunds</h2>
+<ul>
+    <li>Once we receive and check the returned item (or approve a cancellation), we'll confirm your refund by email.</li>
+    <li>Refunds go back to <strong>the original payment method</strong> (card, UPI, net banking or wallet).</li>
+    <li>After we approve it, the refund usually reaches your account within <strong>{{ shop.refund_days }}</strong>,
+        depending on your bank or payment provider.</li>
+    <li>If a payment was taken but your order wasn't confirmed, contact us and we'll either confirm the order or refund you in full.</li>
+</ul>
+
+<h2>Replacements</h2>
+<p>If an item arrived damaged or defective, we can send a replacement instead of a refund, subject to stock.</p>
+
+<h2>Contact</h2>
+<p>For any cancellation, return or refund, contact us at {% include 'policies/_contact_line.html' %}.</p>
+{% endblock %}
