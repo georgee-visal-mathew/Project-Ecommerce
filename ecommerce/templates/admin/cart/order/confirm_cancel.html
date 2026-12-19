@@ -1,0 +1,33 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a> &rsaquo;
+  <a href="{% url 'admin:cart_order_changelist' %}">Orders</a> &rsaquo; Cancel
+</div>
+{% endblock %}
+{% block content %}
+<p>Cancelling these order items will:</p>
+<ul>
+  <li>put the items back in stock,</li>
+  <li>email each customer that their order was cancelled and a refund is on its way.</li>
+</ul>
+<p><strong>It does not refund the money.</strong> Refund each payment in the Razorpay Dashboard
+(Transactions &rarr; Payments &rarr; the payment &rarr; Refund).</p>
+<table>
+  <thead><tr><th>Order</th><th>Customer</th><th>Item</th><th>Qty</th><th>Total</th><th>Payment</th><th>Delivery</th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr><td>{{ o.order_id }}</td><td>{{ o.user.get_full_name|default:o.user.username }}</td><td>{{ o.product.name }}</td>
+        <td>{{ o.no_of_items }}</td><td>₹{{ o.total }}</td><td>{{ o.get_payment_status_display }}</td><td>{{ o.get_delivery_status_display }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<form method="post" style="margin-top: 1.5em;">
+  {% csrf_token %}
+  {% for o in orders %}<input type="hidden" name="{{ action_checkbox_name }}" value="{{ o.pk }}">{% endfor %}
+  <input type="hidden" name="action" value="{{ action }}">
+  <input type="hidden" name="confirm" value="yes">
+  <input type="submit" value="Yes, cancel them" class="default" style="float: none;">
+  <a href="{% url 'admin:cart_order_changelist' %}" class="button cancel-link" style="margin-left: 1em;">No, go back</a>
+</form>
+{% endblock %}

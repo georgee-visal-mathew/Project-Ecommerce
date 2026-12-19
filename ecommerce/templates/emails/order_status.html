@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ status_label }}</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif;color:#222;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f4;padding:24px 0;">
+<tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:8px;overflow:hidden;">
+    <tr><td style="background:#212529;color:#ffffff;padding:20px 24px;font-size:22px;font-weight:bold;">{{ shop.name }}</td></tr>
+    <tr><td style="padding:24px;">
+        <p style="font-size:18px;margin:0 0 12px;">Hi {{ customer_name }},</p>
+        <p style="margin:0 0 16px;">{{ message }}</p>
+        <p style="margin:0 0 16px;font-size:14px;color:#555;">
+            Order reference: <strong>{{ order_ref }}</strong><br>
+            Status: <strong>{{ status_label }}</strong>
+            {% if tracking_info and status != 'cancelled' %}<br>Tracking: <strong>{{ tracking_info|urlize }}</strong>{% endif %}
+        </p>
+        <ul style="margin:0 0 20px;padding-left:20px;font-size:14px;">
+            {% for o in orders %}<li>{{ o.product.name }} &times; {{ o.no_of_items }}</li>{% endfor %}
+        </ul>
+        {% if orders_url %}
+        <p style="margin:0 0 20px;"><a href="{{ orders_url }}" style="background:#ffc107;color:#000;text-decoration:none;padding:10px 18px;border-radius:20px;display:inline-block;">View my orders</a></p>
+        {% endif %}
+        <p style="margin:0;font-size:14px;color:#555;">Questions? Just reply to this email{% if shop.phone %} or call {{ shop.phone }}{% endif %}.</p>
+    </td></tr>
+    <tr><td style="background:#f8f9fa;color:#777;font-size:12px;padding:16px 24px;">
+        {% if shop.legal_name %}{{ shop.legal_name }}{% else %}{{ shop.name }}{% endif %}{% if shop.address %} · {{ shop.address }}{% endif %}
+    </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

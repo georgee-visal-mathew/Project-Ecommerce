@@ -1,0 +1,16 @@
+{% autoescape off %}Hi {{ customer_name }},
+
+{{ message }}
+
+Order reference: {{ order_ref }}
+Status: {{ status_label }}{% if tracking_info and status != 'cancelled' %}
+Tracking: {{ tracking_info }}{% endif %}
+
+{% for o in orders %}- {{ o.product.name }} x {{ o.no_of_items }}
+{% endfor %}{% if orders_url %}
+See your orders: {{ orders_url }}
+{% endif %}
+Questions? Reply to this email{% if shop.phone %} or call {{ shop.phone }}{% endif %}.
+
+{{ shop.name }}
+{% endautoescape %}

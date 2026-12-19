@@ -14,8 +14,12 @@
 <img src="{% if i.product.image %}{{i.product.image.url}}{% else %}{% static 'images/shopping-cart.png' %}{% endif %}" height="150px" width="150px" alt="{{i.product.name}}">
     </div>
     <div class="col-sm-6">
-        <p><b>Delivery status : {{i.delivery_status}}</b></p>
+        <p><span class="badge fs-6 {% if i.delivery_status == 'delivered' %}bg-success{% elif i.delivery_status == 'cancelled' %}bg-secondary{% elif i.delivery_status == 'pending' %}bg-warning text-dark{% else %}bg-primary{% endif %}">{% if i.delivery_status == 'pending' %}Preparing for dispatch{% else %}{{ i.get_delivery_status_display }}{% endif %}</span>
+            {% if i.status_updated %}<small class="text-muted ms-2">since {{ i.status_updated|date:"j M Y" }}</small>{% endif %}</p>
+        {% if i.tracking_info and i.delivery_status != 'cancelled' %}<p>Tracking: <strong>{{ i.tracking_info|urlize }}</strong></p>{% endif %}
+        {% if i.delivery_status == 'cancelled' %}<p class="text-muted small">This item was cancelled. Any payment for it is refunded to your original payment method.</p>{% endif %}
        <p>Order Date & Time : {{i.ordered_date}}</p>
+       <p class="text-muted small">Order reference: {{ i.order_id }}</p>
 <p>{{i.product.name}}</p>
         <p>₹{{i.price_each}} each</p>
         <p>Quantity : {{i.no_of_items}}</p>
