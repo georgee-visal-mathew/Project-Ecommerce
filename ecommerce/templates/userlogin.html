@@ -1,25 +1,27 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}
-    <title>Login</title>
+    <title>Login | {{ shop.name }}</title>
 {% endblock %}
 {% block content %}
-<center><h1 class="mt-2">Login</h1>
-<p class='mt-1'>Get access to your Orders, Wishlist and Recommendations</p>
-    <br>
-<form method="post">
-    {% csrf_token %}
-    <input type="hidden" name="next" value="{{next}}">
-    <div class="mb-3">
-    <label class="form-label">Username</label>
-    <input class="form-control" type="text" placeholder="Enter username" name="u" required></div>
-        <div class="mb-3">
-    <label class="form-label">Password</label>
-    <input class="form-control" type="password" placeholder="Enter password" name="p" required></div>
-        <div class="mb-3">
-    <input class="form-control btn-warning" type="submit" value="Sign In"></div>
-</form>
-<p>New here? <a href="{% url 'shop:register' %}">Create an account</a></p>
-
-</center>
+<div class="container my-4">
+  <div class="form-narrow">
+    <h1 class="h2 text-center">Login</h1>
+    <p class="text-center text-muted mb-4">Get access to your orders and cart</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{next}}">
+      <div class="mb-3">
+        <label class="form-label" for="u">Username</label>
+        <input class="form-control" id="u" type="text" autocomplete="username" placeholder="Enter username" name="u" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="p">Password</label>
+        <input class="form-control" id="p" type="password" autocomplete="current-password" placeholder="Enter password" name="p" required>
+      </div>
+      <button class="btn btn-warning w-100 btn-lg" type="submit">Sign In</button>
+    </form>
+    <p class="text-center mt-3">New here? <a href="{% url 'shop:register' %}">Create an account</a></p>
+  </div>
+</div>
 {% endblock %}

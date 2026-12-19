@@ -1,19 +1,22 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}
-    <title>Payment Status</title>
+    <title>Payment Status | {{ shop.name }}</title>
 {% endblock %}
 {% block content %}
-{% if status == True %}
-<center><div class="bg-dark shadow-lg rounded mt-5 mb-5 pt-3 pb-5" style="width:500px;height:300px;"><h1 class="mt-5 mb-4 text-light">Payment Successful</h1>
-    <a href="{% url 'cart:orderview' %}" class="btn btn-warning">View my orders</a>
+<div class="container my-4">
+  <div class="form-narrow bg-dark text-light text-center shadow-lg rounded p-4 p-sm-5">
+  {% if status == True %}
+    <i class="fa-solid fa-circle-check text-success" style="font-size: 3rem;"></i>
+    <h1 class="h2 mt-3 mb-3">Payment Successful</h1>
+    <p>Thank you! Your order is confirmed{% if user.email %} and a confirmation has been sent to {{ user.email }}{% endif %}.</p>
+    <a href="{% url 'cart:orderview' %}" class="btn btn-warning w-100">View my orders</a>
+  {% else %}
+    <i class="fa-solid fa-circle-xmark text-danger" style="font-size: 3rem;"></i>
+    <h1 class="h2 mt-3 mb-3">Payment Unsuccessful</h1>
+    <p>If money was deducted from your account, please contact us with your payment details.</p>
+    <a href="{% url 'cart:cartview' %}" class="btn btn-warning w-100">Back to cart</a>
+  {% endif %}
+  </div>
 </div>
-</center>
-{% else %}
-<center><div class="bg-dark shadow-lg rounded mt-5 mb-5 pt-3 pb-5" style="width:500px;height:300px;"><h1 class="mt-5 mb-4 text-light">Payment Unsuccessful</h1>
-    <p class="text-light">If money was deducted from your account, please contact us with your payment details.</p>
-    <a href="{% url 'cart:cartview' %}" class="btn btn-warning">Back to cart</a>
-</div>
-</center>
-{% endif %}
 {% endblock %}

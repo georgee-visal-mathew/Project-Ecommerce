@@ -8,9 +8,32 @@
     white-space: nowrap;
 }
 
+.site-logo {
+    height: 28px;
+    width: auto;
+}
 
-.form-control {
-    width: 75%;
+/* Number of items on the cart icon */
+.cart-count {
+    position: absolute;
+    top: 0;
+    right: -4px;
+    min-width: 1.1rem;
+    padding: 0 .3rem;
+    border-radius: 1rem;
+    background: #dc3545;
+    color: #fff;
+    font-size: .7rem;
+    font-weight: bold;
+    line-height: 1.1rem;
+    text-align: center;
+}
+
+.search-form {
+    width: 100%;
+}
+@media (min-width: 992px) {
+    .search-form { width: 22rem; }
 }
 
 .flex-fill {
@@ -21,3 +44,58 @@
     flex-shrink: 0;
 }
 
+/* Home page banner: scales with the screen instead of a fixed 600px */
+.hero-img {
+    height: clamp(180px, 45vw, 560px);
+    object-fit: cover;
+}
+
+/* Product and category pictures */
+.card-img-top.product-img {
+    height: 220px;
+    object-fit: contain;
+    padding: .75rem;
+    background: #fff;
+}
+.page-banner-img {
+    max-height: 280px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+}
+.detail-img {
+    max-height: 420px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+/* Narrow centred column for forms (login, register, checkout, payment) */
+.form-narrow {
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.form-medium {
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Cart and order rows */
+.thumb {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+@media (min-width: 768px) {
+    .thumb { width: 128px; height: 128px; }
+}
+.qty-btn {
+    width: 2.25rem;
+    height: 2.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}

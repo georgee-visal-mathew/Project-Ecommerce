@@ -1,36 +1,46 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}
-    <title>Registration</title>
+    <title>Create an account | {{ shop.name }}</title>
 {% endblock %}
 {% block content %}
-<center><h1 class="mt-2">Looks like you're new here!</h1>
-<p class='mt-1'>Sign up to get started</p>
-    <br>
-<form method="post">
-    {% csrf_token %}
-    <div class="mb-3">
-    <label class="form-label">Username</label>
-    <input class="form-control" type="text" placeholder="Enter username" name="u" value="{{form.u}}" maxlength="150" required></div>
-        <div class="mb-3">
-    <label class="form-label">Password</label>
-    <input class="form-control" type="password" placeholder="Enter password" name="p" required></div>
-        <div class="mb-3">
-             <label class="form-label">Confirm Password</label>
-    <input class="form-control" type="password" placeholder="Confirm your password" name="cp" required></div>
-        <div class="mb-3">
-    <label class="form-label">First Name</label>
-    <input class="form-control" type="text" placeholder="Enter first name" name="fn" value="{{form.fn}}" maxlength="150"></div>
-        <div class="mb-3">
-            <label class="form-label">Last Name</label>
-    <input class="form-control" type="text" placeholder="Enter last name" name="ln" value="{{form.ln}}" maxlength="150"></div>
-        <div class="mb-3">
-                   <label class="form-label">Email</label>
-    <input class="form-control" type="email" placeholder="Enter email" name="em" value="{{form.em}}" required></div>
-        <p class="small text-muted">By signing up, you agree to our <a href="{% url 'shop:terms' %}">Terms &amp; Conditions</a>
-            and <a href="{% url 'shop:privacy' %}">Privacy Policy</a>.</p>
-        <div class="mb-3">
-    <input class="form-control btn-warning" type="submit" value="Sign Up"></div>
-</form>
-</center>
+<div class="container my-4">
+  <div class="form-narrow">
+    <h1 class="h2 text-center">Looks like you're new here!</h1>
+    <p class="text-center text-muted mb-4">Sign up to get started</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label" for="u">Username</label>
+        <input class="form-control" id="u" type="text" autocomplete="username" placeholder="Choose a username" name="u" value="{{form.u}}" maxlength="150" required>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-sm-6">
+          <label class="form-label" for="fn">First Name</label>
+          <input class="form-control" id="fn" type="text" autocomplete="given-name" name="fn" value="{{form.fn}}" maxlength="150">
+        </div>
+        <div class="col-12 col-sm-6">
+          <label class="form-label" for="ln">Last Name</label>
+          <input class="form-control" id="ln" type="text" autocomplete="family-name" name="ln" value="{{form.ln}}" maxlength="150">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="em">Email</label>
+        <input class="form-control" id="em" type="email" autocomplete="email" placeholder="you@example.com" name="em" value="{{form.em}}" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="p">Password</label>
+        <input class="form-control" id="p" type="password" autocomplete="new-password" placeholder="At least 8 characters" name="p" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="cp">Confirm Password</label>
+        <input class="form-control" id="cp" type="password" autocomplete="new-password" placeholder="Type it again" name="cp" required>
+      </div>
+      <p class="small text-muted">By signing up, you agree to our <a href="{% url 'shop:terms' %}">Terms &amp; Conditions</a>
+        and <a href="{% url 'shop:privacy' %}">Privacy Policy</a>.</p>
+      <button class="btn btn-warning w-100 btn-lg" type="submit">Sign Up</button>
+    </form>
+    <p class="text-center mt-3">Already have an account? <a href="{% url 'shop:userlogin' %}">Log in</a></p>
+  </div>
+</div>
 {% endblock %}

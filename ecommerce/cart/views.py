@@ -128,6 +128,7 @@ def place_order(request):
                                      order_id=order_id)
         response_payment['name'] = u.username
         return render(request, "payment.html", {"payment": response_payment,
+                                                "amount_rupees": sum(i.subtotal() for i in cart),
                                                 "razorpay_key_id": settings.RAZORPAY_KEY_ID})
     return render(request, 'placeorder.html', {'form': form})
 

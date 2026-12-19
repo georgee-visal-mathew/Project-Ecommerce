@@ -4,7 +4,10 @@
     <title>Payment</title>
 {% endblock %}
 {% block content %}
-<center><div class="bg-dark shadow-lg rounded mt-5 mb-5 pt-3 pb-5" style="width:500px;height:300px;"><h1 class="mt-5 mb-5 text-light">Make Payment</h1>
+<div class="container my-4">
+<div class="form-narrow bg-dark text-light text-center shadow-lg rounded p-4 p-sm-5">
+    <h1 class="h2 mb-2">Make Payment</h1>
+    <p class="fs-4 fw-bold mb-4">₹{{ amount_rupees }}</p>
     <form action="{% url 'cart:status' %}" method="POST">
         {% csrf_token %}
 <script
@@ -23,6 +26,7 @@
 ></script>
 <input type="hidden" custom="Hidden Element" name="hidden"/>
 </form>
+    <p class="small text-white-50 mt-4 mb-0">Payments are processed securely by Razorpay.</p>
 </div>
-</center>
+</div>
 {% endblock %}
