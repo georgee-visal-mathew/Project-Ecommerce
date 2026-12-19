@@ -1,17 +1,22 @@
+import json
+import logging
 import re
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 from django.db import transaction
-from django.db.models import F
-from django.db.models.functions import Greatest
 from django.conf import settings
 import razorpay
 
 from shop.models import Product
 from cart.models import Cart, Payment, Order
+from cart.payments import razorpay_client, mark_order_paid
+
+log = logging.getLogger(__name__)
 
 # Stock is only taken when an order is paid for. Until then the cart just
 # holds a wish, limited to what is currently in stock.
@@ -58,10 +63,6 @@ def cart_minus(request, i):
 def cart_trash(request, i):
     Cart.objects.filter(user=request.user, product_id=i).delete()
     return redirect('cart:cartview')
-
-
-def razorpay_client():
-    return razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
 
 
 def _validate_address(data):
@@ -113,15 +114,16 @@ def place_order(request):
 
         order_id = response_payment['id']
         with transaction.atomic():
-            # Drop this customer's earlier unpaid checkout attempts, so going back
-            # and pressing Continue again doesn't pile up duplicate orders.
-            stale = Order.objects.filter(user=u, payment_status="pending")
-            Payment.objects.filter(order_id__in=stale.values('order_id'), paid=False).delete()
-            stale.delete()
+            # Retire this customer's earlier unpaid checkout attempts, so going back
+            # and pressing Continue again doesn't pile up duplicate orders. They are
+            # kept (not deleted) in case one of them was actually paid and Razorpay's
+            # confirmation is still on its way; it will then be marked paid.
+            Order.objects.filter(user=u, payment_status="pending").update(payment_status="superseded")
 
             Payment.objects.create(name=u.username, amount=total, order_id=order_id)
             for i in cart:
-                Order.objects.create(user=u, product=i.product, no_of_items=i.quantity, phone=int(form['ph']),
+                Order.objects.create(user=u, product=i.product, no_of_items=i.quantity,
+                                     unit_price=i.product.price, phone=int(form['ph']),
                                      address=form['a'], pincode=int(form['pin']), landmark=form['lm'],
                                      order_id=order_id)
         response_payment['name'] = u.username
@@ -147,21 +149,37 @@ def payment_status(request):
 
     # The signature is valid, so this order really was paid. Find whose order it is
     # from our own records, never from anything in the URL.
-    with transaction.atomic():
-        payment = Payment.objects.select_for_update().filter(order_id=param_dict["razorpay_order_id"]).first()
-        if payment is None:
-            return render(request, "status.html", {'status': False})
-        if not payment.paid:  # only once, even if this page is posted twice
-            payment.razorpay_payment_id = param_dict["razorpay_payment_id"]
-            payment.paid = True
-            payment.save()
-            orders = list(Order.objects.filter(order_id=param_dict["razorpay_order_id"]))
-            for o in orders:
-                Product.objects.filter(id=o.product_id).update(stock=Greatest(F('stock') - o.no_of_items, 0))
-            Order.objects.filter(order_id=param_dict["razorpay_order_id"]).update(payment_status="paid")
-            if orders:
-                Cart.objects.filter(user=orders[0].user).delete()
-    return render(request, "status.html", {'status': True})
+    ok = mark_order_paid(param_dict["razorpay_order_id"], param_dict["razorpay_payment_id"])
+    return render(request, "status.html", {'status': ok})
+
+
+PAID_EVENTS = {'payment.captured', 'order.paid'}
+
+
+@csrf_exempt
+@require_POST
+def razorpay_webhook(request):
+    """Razorpay calls this server-to-server when a payment completes, so orders are
+    confirmed even if the customer closes the tab before returning to the site."""
+    secret = settings.RAZORPAY_WEBHOOK_SECRET
+    signature = request.headers.get('X-Razorpay-Signature', '')
+    if not secret:
+        log.error("Razorpay webhook received but RAZORPAY_WEBHOOK_SECRET is not set")
+        return HttpResponse(status=503)
+    body = request.body.decode('utf-8')
+    try:
+        razorpay_client().utility.verify_webhook_signature(body, signature, secret)
+        event = json.loads(body)
+    except (razorpay.errors.SignatureVerificationError, ValueError):
+        return HttpResponseBadRequest("invalid signature")
+
+    if event.get('event') in PAID_EVENTS:
+        entity = event.get('payload', {}).get('payment', {}).get('entity', {})
+        order_id, payment_id = entity.get('order_id'), entity.get('id')
+        if order_id and payment_id:
+            mark_order_paid(order_id, payment_id, amount=entity.get('amount'))
+    # Always 200 for genuine calls, so Razorpay doesn't keep retrying events we don't use.
+    return HttpResponse("ok")
 
 
 @login_required

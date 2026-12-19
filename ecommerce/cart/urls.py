@@ -24,6 +24,7 @@ urlpatterns = [path('addtocart/<int:i>',views.add_to_cart,name='add_to_cart'),
                path('carttrash/<int:i>',views.cart_trash,name='carttrash'),
                path('placeorder',views.place_order,name='placeorder'),
                path('status',views.payment_status,name='status'),
+               path('razorpay/webhook',views.razorpay_webhook,name='razorpay_webhook'),
                path("orderview",views.order_view,name="orderview"),
 
 ]

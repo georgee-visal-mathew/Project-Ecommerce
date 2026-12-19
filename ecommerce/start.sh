@@ -5,6 +5,8 @@ set -o errexit
 # Bring the database up to date, and fill it with the starting catalogue if it's empty.
 python manage.py migrate --no-input
 python manage.py seed_catalog
+# Catch any payments confirmed while the site was down (never blocks start-up).
+python manage.py reconcile_payments || true
 
 # Create the admin account the first time, from DJANGO_SUPERUSER_* settings, if they are set.
 if [ -n "$DJANGO_SUPERUSER_USERNAME" ] && [ -n "$DJANGO_SUPERUSER_PASSWORD" ]; then

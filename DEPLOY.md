@@ -25,6 +25,7 @@ Render is set up out of the box through [`render.yaml`](render.yaml).
    | Setting | What to enter |
    |---|---|
    | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Your new Razorpay keys |
+   | `RAZORPAY_WEBHOOK_SECRET` | A long random string you make up (e.g. from a password generator). You'll paste the same one into Razorpay in step 6. |
    | `DJANGO_SUPERUSER_USERNAME` | The admin login you want |
    | `DJANGO_SUPERUSER_EMAIL` | Your email |
    | `DJANGO_SUPERUSER_PASSWORD` | A strong password (used only the first time, to create the admin) |
@@ -35,8 +36,26 @@ Render is set up out of the box through [`render.yaml`](render.yaml).
    - copies their images onto the disk,
    - creates your admin account.
 5. Log in at `/admin/` to manage products, stock and orders.
+6. **Set up the Razorpay webhook**, so an order is confirmed even when a customer pays
+   and closes the tab before returning to the site. In the Razorpay Dashboard, open
+   **Webhooks** (under Account & Settings) and add one (do it in Test mode now, and again
+   in Live mode when you switch):
+   - **Webhook URL:** `https://<your-site>/cart/razorpay/webhook`
+   - **Secret:** the same value as `RAZORPAY_WEBHOOK_SECRET`
+   - **Active events:** `payment.captured` and `order.paid`
+
+   Then place a test order and check in the Razorpay webhook's delivery log that it
+   received a `200` response.
 
 Every later `git push` to `master` redeploys automatically.
+
+### Payments: how orders get confirmed
+
+An order is marked paid by whichever comes first: the customer returning to the site,
+Razorpay's webhook, or the `reconcile_payments` check (which runs at every start-up and
+can be run by hand: `python manage.py reconcile_payments --days 14`). If a customer says
+they paid but their order isn't under **My Orders**, run that command from the Render
+**Shell** tab.
 
 ### Your own domain
 

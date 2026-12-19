@@ -1,6 +1,10 @@
 import hashlib
 import hmac
+import json
+from io import StringIO
 from unittest import mock
+
+from django.core.management import call_command
 
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
@@ -163,8 +167,24 @@ class CartAndCheckoutTests(TestCase):
         for n in (1, 2, 3):
             with mock.patch('razorpay.resources.Order.create', return_value={**FAKE_ORDER, 'id': f'order_{n}'}):
                 self.client.post(reverse('cart:placeorder'), GOOD_ADDRESS)
-        self.assertEqual(list(Order.objects.values_list('order_id', flat=True)), ['order_3'])
-        self.assertEqual(list(Payment.objects.values_list('order_id', flat=True)), ['order_3'])
+        pending = Order.objects.filter(payment_status='pending')
+        self.assertEqual(list(pending.values_list('order_id', flat=True)), ['order_3'])
+        self.assertEqual(Order.objects.filter(payment_status='superseded').count(), 2)
+
+    def test_order_keeps_the_price_paid(self):
+        self.login()
+        Cart.objects.create(user=self.user, product=self.product, quantity=2)
+        with mock.patch('razorpay.resources.Order.create', return_value={**FAKE_ORDER, 'id': 'order_p'}):
+            self.client.post(reverse('cart:placeorder'), GOOD_ADDRESS)
+        self.client.post(reverse('cart:status'), {'razorpay_order_id': 'order_p', 'razorpay_payment_id': 'pay_p',
+                                                  'razorpay_signature': sign('order_p', 'pay_p')})
+        Product.objects.filter(id=self.product.id).update(price=999)
+        order = Order.objects.get(order_id='order_p')
+        self.assertEqual(order.unit_price, 100)
+        resp = self.client.get(reverse('cart:orderview'))
+        self.assertContains(resp, '₹100.00 each')
+        self.assertContains(resp, 'Total : ₹200.00')
+        self.assertNotContains(resp, '999')
 
     def test_payment_service_down_shows_message(self):
         self.login()
@@ -174,8 +194,121 @@ class CartAndCheckoutTests(TestCase):
         self.assertContains(resp, "reach the payment service")
         self.assertFalse(Order.objects.exists())
 
+    def test_old_orders_without_saved_price_still_show(self):
+        self.login()
+        Order.objects.create(user=self.user, product=self.product, no_of_items=1, pincode=682001,
+                             landmark='', order_id='order_old', payment_status='paid')
+        self.assertContains(self.client.get(reverse('cart:orderview')), '₹100.00 each')
+
     def test_cart_page_renders_without_product_image(self):
         self.login()
         Cart.objects.create(user=self.user, product=self.product, quantity=1)
         resp = self.client.get(reverse('cart:cartview'))
         self.assertContains(resp, 'Phone')
+
+
+WEBHOOK_SECRET = 'whsec_dummy'
+
+
+@override_settings(RAZORPAY_KEY_ID=TEST_KEY_ID, RAZORPAY_KEY_SECRET=TEST_SECRET,
+                   RAZORPAY_WEBHOOK_SECRET=WEBHOOK_SECRET)
+class WebhookAndReconcileTests(TestCase):
+    """The customer paid but never came back to the site."""
+
+    def setUp(self):
+        self.user = User.objects.create_user('buyer', 'buyer@example.com', 'pw-buyer-123!')
+        cat = Categories.objects.create(name='Phones', offprice='10%')
+        self.product = Product.objects.create(name='Phone', price=100, stock=5, category=cat)
+        Cart.objects.create(user=self.user, product=self.product, quantity=2)
+        Payment.objects.create(name='buyer', amount=20000, order_id='order_w')
+        Order.objects.create(user=self.user, product=self.product, no_of_items=2, unit_price=100,
+                             pincode=682001, landmark='', order_id='order_w')
+
+    def post_webhook(self, event='payment.captured', amount=20000, order_id='order_w', secret=WEBHOOK_SECRET):
+        body = json.dumps({'event': event, 'payload': {'payment': {'entity': {
+            'id': 'pay_w', 'order_id': order_id, 'amount': amount, 'status': 'captured'}}}})
+        sig = hmac.new(secret.encode(), body.encode(), hashlib.sha256).hexdigest()
+        return self.client.post(reverse('cart:razorpay_webhook'), body, content_type='application/json',
+                                HTTP_X_RAZORPAY_SIGNATURE=sig)
+
+    def is_paid(self):
+        return Payment.objects.get(order_id='order_w').paid
+
+    def stock(self):
+        return Product.objects.get(id=self.product.id).stock
+
+    def test_webhook_marks_order_paid(self):
+        resp = self.post_webhook()
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(self.is_paid())
+        self.assertEqual(Order.objects.get(order_id='order_w').payment_status, 'paid')
+        self.assertEqual(self.stock(), 3)
+        self.assertFalse(Cart.objects.exists())
+
+    def test_order_paid_event_also_works(self):
+        self.post_webhook(event='order.paid')
+        self.assertTrue(self.is_paid())
+
+    def test_webhook_and_browser_return_take_stock_once(self):
+        self.post_webhook()
+        self.post_webhook()  # Razorpay retry
+        self.client.post(reverse('cart:status'), {'razorpay_order_id': 'order_w', 'razorpay_payment_id': 'pay_w',
+                                                  'razorpay_signature': sign('order_w', 'pay_w')})
+        self.assertEqual(self.stock(), 3)
+
+    def test_forged_webhook_is_rejected(self):
+        resp = self.post_webhook(secret='attacker')
+        self.assertEqual(resp.status_code, 400)
+        self.assertFalse(self.is_paid())
+
+    def test_wrong_amount_is_not_marked_paid(self):
+        self.post_webhook(amount=100)
+        self.assertFalse(self.is_paid())
+
+    def test_other_events_are_ignored(self):
+        resp = self.post_webhook(event='payment.failed')
+        self.assertEqual(resp.status_code, 200)
+        self.assertFalse(self.is_paid())
+
+    def test_unknown_order_does_not_crash(self):
+        self.assertEqual(self.post_webhook(order_id='order_nope').status_code, 200)
+
+    @override_settings(RAZORPAY_WEBHOOK_SECRET='')
+    def test_webhook_refused_when_not_configured(self):
+        self.assertEqual(self.post_webhook().status_code, 503)
+        self.assertFalse(self.is_paid())
+
+    def test_get_is_not_allowed(self):
+        self.assertEqual(self.client.get(reverse('cart:razorpay_webhook')).status_code, 405)
+
+    def test_paid_order_is_kept_even_after_a_newer_checkout(self):
+        # Customer paid for order_w, closed the tab, then started checkout again.
+        self.client.force_login(self.user)
+        with mock.patch('razorpay.resources.Order.create', return_value={**FAKE_ORDER, 'id': 'order_new'}):
+            self.client.post(reverse('cart:placeorder'), GOOD_ADDRESS)
+        self.assertEqual(Order.objects.get(order_id='order_w').payment_status, 'superseded')
+        self.post_webhook()  # the confirmation for the earlier payment arrives
+        self.assertEqual(Order.objects.get(order_id='order_w').payment_status, 'paid')
+        self.assertContains(self.client.get(reverse('cart:orderview')), 'Total : ₹200.00')
+
+    def reconcile(self, payments=None, error=None):
+        out, err = StringIO(), StringIO()
+        kwargs = {'side_effect': error} if error else {'return_value': {'items': payments or []}}
+        with mock.patch('razorpay.resources.Order.payments', **kwargs):
+            call_command('reconcile_payments', stdout=out, stderr=err)
+        return out.getvalue() + err.getvalue()
+
+    def test_reconcile_fixes_missed_payment(self):
+        out = self.reconcile([{'id': 'pay_r', 'status': 'captured', 'amount': 20000}])
+        self.assertTrue(self.is_paid())
+        self.assertEqual(self.stock(), 3)
+        self.assertIn('1 were paid', out)
+
+    def test_reconcile_leaves_unpaid_orders_alone(self):
+        self.reconcile([{'id': 'pay_r', 'status': 'failed', 'amount': 20000}])
+        self.assertFalse(self.is_paid())
+
+    def test_reconcile_survives_razorpay_errors(self):
+        out = self.reconcile(error=Exception('timeout'))
+        self.assertFalse(self.is_paid())
+        self.assertIn('could not be checked', out)

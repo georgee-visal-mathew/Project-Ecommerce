@@ -17,8 +17,9 @@
         <p><b>Delivery status : {{i.delivery_status}}</b></p>
        <p>Order Date & Time : {{i.ordered_date}}</p>
 <p>{{i.product.name}}</p>
-        <p>₹{{i.product.price}}</p>
+        <p>₹{{i.price_each}} each</p>
         <p>Quantity : {{i.no_of_items}}</p>
+        <p class="fw-bold">Total : ₹{{i.total}}</p>
     </div>
     <hr class="mt-4">
 {% empty %}

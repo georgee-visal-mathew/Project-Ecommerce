@@ -18,6 +18,8 @@ class Order(models.Model):
     user=models.ForeignKey(User,models.CASCADE)
     product=models.ForeignKey(Product,models.CASCADE)
     no_of_items=models.IntegerField()
+    # Price of one item when the order was placed, so later price changes don't rewrite old orders.
+    unit_price=models.DecimalField(max_digits=10,decimal_places=2,null=True,blank=True)
     phone=models.BigIntegerField(default=0)
     address=models.TextField(default="")
     pincode=models.IntegerField()
@@ -30,6 +32,12 @@ class Order(models.Model):
 
     def __str__(self):
         return self.user.username
+
+    def price_each(self):
+        return self.unit_price if self.unit_price is not None else self.product.price
+
+    def total(self):
+        return self.price_each() * self.no_of_items
 
 class Payment(models.Model):
     name=models.CharField(max_length=100)
