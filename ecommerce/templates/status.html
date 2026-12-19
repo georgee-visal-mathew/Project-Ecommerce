@@ -1,15 +1,18 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}
-    <title>Place Order</title>
+    <title>Payment Status</title>
 {% endblock %}
 {% block content %}
 {% if status == True %}
-<center><div class="bg-dark shadow-lg rounded mt-5 mb-5 pt-3 pb-5" style="width:500px;height:300px;"><h1 class="mt-5 mb-5 text-light">Payment Successfull</h1>
+<center><div class="bg-dark shadow-lg rounded mt-5 mb-5 pt-3 pb-5" style="width:500px;height:300px;"><h1 class="mt-5 mb-4 text-light">Payment Successful</h1>
+    <a href="{% url 'cart:orderview' %}" class="btn btn-warning">View my orders</a>
 </div>
 </center>
 {% else %}
-<center><div class="bg-dark shadow-lg rounded mt-5 mb-5 pt-3 pb-5" style="width:500px;height:300px;"><h1 class="mt-5 mb-5 text-light">Payment Unsuccessfull</h1>
+<center><div class="bg-dark shadow-lg rounded mt-5 mb-5 pt-3 pb-5" style="width:500px;height:300px;"><h1 class="mt-5 mb-4 text-light">Payment Unsuccessful</h1>
+    <p class="text-light">If money was deducted from your account, please contact us with your payment details.</p>
+    <a href="{% url 'cart:cartview' %}" class="btn btn-warning">Back to cart</a>
 </div>
 </center>
 {% endif %}

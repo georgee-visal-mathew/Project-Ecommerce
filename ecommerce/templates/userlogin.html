@@ -9,22 +9,17 @@
     <br>
 <form method="post">
     {% csrf_token %}
+    <input type="hidden" name="next" value="{{next}}">
     <div class="mb-3">
     <label class="form-label">Username</label>
-    <input class="form-control" type="text" placeholder="Enter username" name="u"></div>
+    <input class="form-control" type="text" placeholder="Enter username" name="u" required></div>
         <div class="mb-3">
     <label class="form-label">Password</label>
-    <input class="form-control" type="password" placeholder="Enter password" name="p"></div>
+    <input class="form-control" type="password" placeholder="Enter password" name="p" required></div>
         <div class="mb-3">
     <input class="form-control btn-warning" type="submit" value="Sign In"></div>
 </form>
-{% if messages %}
-<ul class="messages">
-    {% for message in messages %}
-    <li>{{ message }}</li>
-    {% endfor %}
-</ul>
-    {% endif %}
+<p>New here? <a href="{% url 'shop:register' %}">Create an account</a></p>
 
 </center>
 {% endblock %}

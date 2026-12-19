@@ -11,31 +11,24 @@
     {% csrf_token %}
     <div class="mb-3">
     <label class="form-label">Username</label>
-    <input class="form-control" type="text" placeholder="Enter username" name="u"></div>
+    <input class="form-control" type="text" placeholder="Enter username" name="u" value="{{form.u}}" maxlength="150" required></div>
         <div class="mb-3">
     <label class="form-label">Password</label>
-    <input class="form-control" type="password" placeholder="Enter password" name="p"></div>
+    <input class="form-control" type="password" placeholder="Enter password" name="p" required></div>
         <div class="mb-3">
              <label class="form-label">Confirm Password</label>
-    <input class="form-control" type="password" placeholder="Confirm your password" name="cp"></div>
+    <input class="form-control" type="password" placeholder="Confirm your password" name="cp" required></div>
         <div class="mb-3">
     <label class="form-label">First Name</label>
-    <input class="form-control" type="text" placeholder="Enter first name" name="fn"></div>
+    <input class="form-control" type="text" placeholder="Enter first name" name="fn" value="{{form.fn}}" maxlength="150"></div>
         <div class="mb-3">
             <label class="form-label">Last Name</label>
-    <input class="form-control" type="text" placeholder="Enter last name" name="ln"></div>
+    <input class="form-control" type="text" placeholder="Enter last name" name="ln" value="{{form.ln}}" maxlength="150"></div>
         <div class="mb-3">
                    <label class="form-label">Email</label>
-    <input class="form-control" type="email" placeholder="Enter email" name="em"></div>
+    <input class="form-control" type="email" placeholder="Enter email" name="em" value="{{form.em}}" required></div>
         <div class="mb-3">
     <input class="form-control btn-warning" type="submit" value="Sign Up"></div>
 </form>
-{% if messages %}
-    <ul class="messages">
-        {% for message in messages %}
-        <li>{{ message }}</li>
-        {% endfor %}
-    </ul>
-    {% endif %}
 </center>
 {% endblock %}

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}
-    <title>Cart</title>
+    <title>My Orders</title>
 {% endblock %}
 {% block content %}
 <div class="container-fluid">
@@ -11,7 +11,7 @@
 <div class="row">
     {% for i in orders %}
     <div class="col-sm-5">
-<img src="{{i.product.image.url}}" height="150px" width="150px">
+<img src="{% if i.product.image %}{{i.product.image.url}}{% else %}{% static 'images/shopping-cart.png' %}{% endif %}" height="150px" width="150px" alt="{{i.product.name}}">
     </div>
     <div class="col-sm-6">
         <p><b>Delivery status : {{i.delivery_status}}</b></p>
@@ -21,6 +21,8 @@
         <p>Quantity : {{i.no_of_items}}</p>
     </div>
     <hr class="mt-4">
+{% empty %}
+    <p class="text-center">You haven't placed any orders yet.</p>
 {% endfor %}
 </div>
 </div>

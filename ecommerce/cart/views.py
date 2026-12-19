@@ -1,109 +1,145 @@
-from django.shortcuts import render,redirect
-from shop.models import Product
-from cart.models import Cart,Payment,Order
+import re
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import csrf_exempt
+from django.db import transaction
+from django.db.models import F
+from django.db.models.functions import Greatest
 from django.conf import settings
 import razorpay
 
-@login_required
-def add_to_cart(request,i):
-    p=Product.objects.get(id=i)
-    u=request.user
-    try:
-        cart=Cart.objects.get(user=u,product=p)
-        if(p.stock>0):
-            cart.quantity += 1
-            cart.save()
-            p.stock -= 1
-            p.save()
-    except:
-        if(p.stock):
-            cart=Cart.objects.create(product=p,user=u,quantity=1)
-            cart.save()
-            p.stock -= 1
-            p.save()
+from shop.models import Product
+from cart.models import Cart, Payment, Order
 
+# Stock is only taken when an order is paid for. Until then the cart just
+# holds a wish, limited to what is currently in stock.
+
+
+@login_required
+def add_to_cart(request, i):
+    p = get_object_or_404(Product, id=i, available=True)
+    cart = Cart.objects.filter(user=request.user, product=p).first()
+    in_cart = cart.quantity if cart else 0
+    if in_cart >= p.stock:
+        if p.stock > 0:
+            messages.warning(request, f"Only {p.stock} of {p.name} in stock, and they're all in your cart.")
+        else:
+            messages.warning(request, f"{p.name} is out of stock.")
+    elif cart:
+        cart.quantity += 1
+        cart.save()
+    else:
+        Cart.objects.create(product=p, user=request.user, quantity=1)
     return redirect('cart:cartview')
+
 
 @login_required
 def cartview(request):
-    u=request.user
-    cart=Cart.objects.filter(user=u)
-    total=0
-    for i in cart:
-        total=total+(i.quantity*i.product.price)
-    return render(request,'cart.html',{'cart':cart,'total':total})
+    cart = Cart.objects.filter(user=request.user).select_related('product')
+    total = sum(i.subtotal() for i in cart)
+    return render(request, 'cart.html', {'cart': cart, 'total': total})
 
 
-def cart_minus(request,i):
-    p=Product.objects.get(id=i)
-    u=request.user
-    try:
-        cart=Cart.objects.get(user=u,product=p)
-        if(cart.quantity > 1):
+@login_required
+def cart_minus(request, i):
+    cart = Cart.objects.filter(user=request.user, product_id=i).first()
+    if cart:
+        if cart.quantity > 1:
             cart.quantity -= 1
             cart.save()
-            p.stock += 1
-            p.save()
         else:
             cart.delete()
-            p.stock += 1
-            p.save()
-    except:
-        pass
     return redirect('cart:cartview')
 
-def cart_trash(request,i):
-    p=Product.objects.get(id=i)
-    u=request.user
-    try:
-        cart=Cart.objects.get(user=u,product=p)
-        cart.delete()
-        p.stock += cart.quantity
-        p.save()
-    except:
-        pass
+
+@login_required
+def cart_trash(request, i):
+    Cart.objects.filter(user=request.user, product_id=i).delete()
     return redirect('cart:cartview')
+
 
 def razorpay_client():
     return razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
 
+
+def _validate_address(data):
+    errors = []
+    if not re.fullmatch(r'[6-9]\d{9}', data['ph']):
+        errors.append("Enter a valid 10-digit mobile number.")
+    if not data['a']:
+        errors.append("Enter your delivery address.")
+    if not re.fullmatch(r'[1-9]\d{5}', data['pin']):
+        errors.append("Enter a valid 6-digit pincode.")
+    if len(data['lm']) > 30:
+        errors.append("Landmark must be 30 characters or fewer.")
+    return errors
+
+
+@login_required
 def place_order(request):
-    if(request.method=="POST"):
-        phone=request.POST["ph"]
-        address=request.POST["a"]
-        pincode=request.POST["pin"]
-        landmark=request.POST["lm"]
-        u=request.user
-        cart=Cart.objects.filter(user=u)
-        total=0
-        for i in cart:
-            total=total+(i.quantity*i.product.price)
-        total=int(total*100)
-        response_payment=razorpay_client().order.create(dict(amount=total,currency='INR'))
-        order_id=response_payment['id']
-        order_status=response_payment['status']
-        if order_status=='created':
-            payment=Payment.objects.create(name=u.username,amount=total,order_id=order_id)
-            payment.save()
+    u = request.user
+    cart = list(Cart.objects.filter(user=u).select_related('product'))
+    if not cart:
+        messages.info(request, "Your cart is empty.")
+        return redirect('cart:cartview')
+
+    short = [i for i in cart if i.quantity > i.product.stock or not i.product.available]
+    if short:
+        for i in short:
+            messages.warning(request, f"Only {max(i.product.stock, 0)} of {i.product.name} left. "
+                                      f"Please update your cart.")
+        return redirect('cart:cartview')
+
+    form = {}
+    if request.method == "POST":
+        form = {k: request.POST.get(k, '').strip() for k in ('ph', 'a', 'pin', 'lm')}
+        errors = _validate_address(form)
+        if errors:
+            for e in errors:
+                messages.error(request, e)
+            return render(request, 'placeorder.html', {'form': form})
+
+        total = int(sum(i.subtotal() for i in cart) * 100)  # in paise
+        try:
+            response_payment = razorpay_client().order.create(dict(amount=total, currency='INR'))
+        except Exception:
+            messages.error(request, "We couldn't reach the payment service. Please try again in a moment.")
+            return render(request, 'placeorder.html', {'form': form})
+        if response_payment.get('status') != 'created':
+            messages.error(request, "The payment could not be started. Please try again.")
+            return render(request, 'placeorder.html', {'form': form})
+
+        order_id = response_payment['id']
+        with transaction.atomic():
+            # Drop this customer's earlier unpaid checkout attempts, so going back
+            # and pressing Continue again doesn't pile up duplicate orders.
+            stale = Order.objects.filter(user=u, payment_status="pending")
+            Payment.objects.filter(order_id__in=stale.values('order_id'), paid=False).delete()
+            stale.delete()
+
+            Payment.objects.create(name=u.username, amount=total, order_id=order_id)
             for i in cart:
-                o=Order.objects.create(user=u,product=i.product,no_of_items=i.quantity,phone=phone,address=address,pincode=pincode,landmark=landmark,order_id=order_id)
-                o.save()
-        response_payment['name']=u.username
-        return render(request,"payment.html",{"payment":response_payment,"razorpay_key_id":settings.RAZORPAY_KEY_ID})
-    return render(request,'placeorder.html',{})
+                Order.objects.create(user=u, product=i.product, no_of_items=i.quantity, phone=int(form['ph']),
+                                     address=form['a'], pincode=int(form['pin']), landmark=form['lm'],
+                                     order_id=order_id)
+        response_payment['name'] = u.username
+        return render(request, "payment.html", {"payment": response_payment,
+                                                "razorpay_key_id": settings.RAZORPAY_KEY_ID})
+    return render(request, 'placeorder.html', {'form': form})
+
 
 @csrf_exempt  # Razorpay posts here; the payment signature below is what proves the request is genuine.
 def payment_status(request):
-    if(request.method!="POST"):
+    if request.method != "POST":
         return redirect('shop:category')
-    response=request.POST
+    response = request.POST
     try:
-        param_dict={
-            "razorpay_order_id":response["razorpay_order_id"],
-            "razorpay_payment_id":response["razorpay_payment_id"],
-            "razorpay_signature":response["razorpay_signature"]
+        param_dict = {
+            "razorpay_order_id": response["razorpay_order_id"],
+            "razorpay_payment_id": response["razorpay_payment_id"],
+            "razorpay_signature": response["razorpay_signature"]
         }
         razorpay_client().utility.verify_payment_signature(param_dict)
     except (KeyError, razorpay.errors.SignatureVerificationError):
@@ -111,22 +147,24 @@ def payment_status(request):
 
     # The signature is valid, so this order really was paid. Find whose order it is
     # from our own records, never from anything in the URL.
-    try:
-        payment=Payment.objects.get(order_id=param_dict["razorpay_order_id"])
-    except Payment.DoesNotExist:
-        return render(request, "status.html", {'status': False})
-    payment.razorpay_payment_id=param_dict["razorpay_payment_id"]
-    payment.paid=True
-    payment.save()
-    orders=Order.objects.filter(order_id=param_dict["razorpay_order_id"])
-    buyer=orders[0].user if orders else None
-    orders.update(payment_status="paid")
-    if buyer:
-        Cart.objects.filter(user=buyer).delete()
-    return render(request,"status.html",{'status':True})
+    with transaction.atomic():
+        payment = Payment.objects.select_for_update().filter(order_id=param_dict["razorpay_order_id"]).first()
+        if payment is None:
+            return render(request, "status.html", {'status': False})
+        if not payment.paid:  # only once, even if this page is posted twice
+            payment.razorpay_payment_id = param_dict["razorpay_payment_id"]
+            payment.paid = True
+            payment.save()
+            orders = list(Order.objects.filter(order_id=param_dict["razorpay_order_id"]))
+            for o in orders:
+                Product.objects.filter(id=o.product_id).update(stock=Greatest(F('stock') - o.no_of_items, 0))
+            Order.objects.filter(order_id=param_dict["razorpay_order_id"]).update(payment_status="paid")
+            if orders:
+                Cart.objects.filter(user=orders[0].user).delete()
+    return render(request, "status.html", {'status': True})
 
-@login_required()
+
+@login_required
 def order_view(request):
-    u=request.user
-    o=Order.objects.filter(user=u,payment_status="paid")
-    return render(request,"orders.html",{"orders":o})
+    o = Order.objects.filter(user=request.user, payment_status="paid").select_related('product').order_by('-ordered_date')
+    return render(request, "orders.html", {"orders": o})

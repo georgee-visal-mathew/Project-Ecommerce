@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}
-    <title>Place Order</title>
+    <title>Payment</title>
 {% endblock %}
 {% block content %}
 <center><div class="bg-dark shadow-lg rounded mt-5 mb-5 pt-3 pb-5" style="width:500px;height:300px;"><h1 class="mt-5 mb-5 text-light">Make Payment</h1>
@@ -16,7 +16,7 @@
     data-buttontext="Pay with Razorpay"
     data-name="ShOpkart"
     data-description="Get all u want!!!"
-    data-image="https://example.com/your_logo.jpg"
+    data-image="{{ request.scheme }}://{{ request.get_host }}{% static 'images/shopping-cart.png' %}"
     data-prefill.name="{{payment.name}}"
     data-prefill.email="{{user.email}}"
     data-theme.color="#F37254"

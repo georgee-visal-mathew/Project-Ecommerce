@@ -10,16 +10,16 @@
     {% csrf_token %}
     <div class="mb-3">
     <label class="form-label text-light">Phone  number</label>
-    <input class="form-control" type="number" placeholder="Enter Phone number" name="ph"></div>
+    <input class="form-control" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" title="10-digit mobile number" placeholder="Enter Phone number" name="ph" value="{{form.ph}}" required></div>
         <div class="mb-3">
     <label class="form-label text-light">Delivery Address</label>
-            <textarea rows="5" class="form-control" placeholder="Enter Address" name="a"></textarea></div>
+            <textarea rows="5" class="form-control" placeholder="Enter Address" name="a" required>{{form.a}}</textarea></div>
         <div class="mb-3">
              <label class="form-label text-light">Pincode</label>
-    <input class="form-control" type="number" placeholder="Enter Pincode" name="pin"></div>
+    <input class="form-control" type="text" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" title="6-digit pincode" placeholder="Enter Pincode" name="pin" value="{{form.pin}}" required></div>
         <div class="mb-3">
     <label class="form-label text-light">Landmark</label>
-    <input class="form-control" type="text" placeholder="Enter Nearest Landmark" name="lm"></div>
+    <input class="form-control" type="text" maxlength="30" placeholder="Enter Nearest Landmark" name="lm" value="{{form.lm}}"></div>
         <div class="mb-3">
     <input class="form-control btn-warning" type="submit" value="Continue"></div>
 </form>
