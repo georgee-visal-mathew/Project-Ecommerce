@@ -5,11 +5,11 @@
 {% endblock %}
 {% block content %}
 <center><div class="bg-dark shadow-lg rounded mt-5 mb-5 pt-3 pb-5" style="width:500px;height:300px;"><h1 class="mt-5 mb-5 text-light">Make Payment</h1>
-    <form action="http://127.0.0.1:8000/cart/status/{{payment.name}}" method="POST">
+    <form action="{% url 'cart:status' %}" method="POST">
         {% csrf_token %}
 <script
     src="https://checkout.razorpay.com/v1/checkout.js"
-    data-key="REMOVED-RAZORPAY-KEY-ID"
+    data-key="{{razorpay_key_id}}"
     data-amount="{{payment.amount}}"
     data-currency="{{payment.currency}}"
     data-order_id="{{payment.id}}"
@@ -18,7 +18,7 @@
     data-description="Get all u want!!!"
     data-image="https://example.com/your_logo.jpg"
     data-prefill.name="{{payment.name}}"
-    data-prefill.email="gaurav.kumar@example.com"
+    data-prefill.email="{{user.email}}"
     data-theme.color="#F37254"
 ></script>
 <input type="hidden" custom="Hidden Element" name="hidden"/>

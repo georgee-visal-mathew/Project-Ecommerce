@@ -3,9 +3,8 @@ from shop.models import Product
 from cart.models import Cart,Payment,Order
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import csrf_exempt
-from django.contrib.auth.models import User
-from django.contrib.auth import login
-from django.http import HttpResponse
+from django.conf import settings
+import razorpay
 
 @login_required
 def add_to_cart(request,i):
@@ -67,7 +66,9 @@ def cart_trash(request,i):
         pass
     return redirect('cart:cartview')
 
-import razorpay
+def razorpay_client():
+    return razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
+
 def place_order(request):
     if(request.method=="POST"):
         phone=request.POST["ph"]
@@ -80,9 +81,7 @@ def place_order(request):
         for i in cart:
             total=total+(i.quantity*i.product.price)
         total=int(total*100)
-        client=razorpay.Client(auth=("REMOVED-RAZORPAY-KEY-ID","REMOVED-RAZORPAY-SECRET"))
-        response_payment=client.order.create(dict(amount=total,currency='INR'))
-        print(response_payment)
+        response_payment=razorpay_client().order.create(dict(amount=total,currency='INR'))
         order_id=response_payment['id']
         order_status=response_payment['status']
         if order_status=='created':
@@ -92,41 +91,39 @@ def place_order(request):
                 o=Order.objects.create(user=u,product=i.product,no_of_items=i.quantity,phone=phone,address=address,pincode=pincode,landmark=landmark,order_id=order_id)
                 o.save()
         response_payment['name']=u.username
-        return render(request,"payment.html",{"payment":response_payment})
+        return render(request,"payment.html",{"payment":response_payment,"razorpay_key_id":settings.RAZORPAY_KEY_ID})
     return render(request,'placeorder.html',{})
 
-@csrf_exempt
-def payment_status(request,u):
-    if(not request.user.is_authenticated):
-        u = User.objects.get(username=u)
-        login(request,u)
-    if(request.method=="POST"):
-        response=request.POST
-        print(response)
+@csrf_exempt  # Razorpay posts here; the payment signature below is what proves the request is genuine.
+def payment_status(request):
+    if(request.method!="POST"):
+        return redirect('shop:category')
+    response=request.POST
+    try:
         param_dict={
             "razorpay_order_id":response["razorpay_order_id"],
             "razorpay_payment_id":response["razorpay_payment_id"],
             "razorpay_signature":response["razorpay_signature"]
         }
-        client=razorpay.Client(auth=("REMOVED-RAZORPAY-KEY-ID","REMOVED-RAZORPAY-SECRET"))
-        try:
-            status=client.utility.verify_payment_signature(param_dict)
-            print(status)
-            ord=Payment.objects.get(order_id=response["razorpay_order_id"])
-            ord.razorpay_payment_id=response["razorpay_payment_id"]
-            ord.paid=True
-            ord.save()
-            u=User.objects.get(username=u)
-            c=Cart.objects.filter(user=u)
-            o=Order.objects.filter(user=u,order_id=response["razorpay_order_id"])
-            for i in o:
-                i.payment_status="paid"
-                i.save()
-            c.delete()
-            return render(request,"status.html",{'status':True})
+        razorpay_client().utility.verify_payment_signature(param_dict)
+    except (KeyError, razorpay.errors.SignatureVerificationError):
+        return render(request, "status.html", {'status': False})
 
-        except:
-            return render(request, "status.html", {'status': False})
+    # The signature is valid, so this order really was paid. Find whose order it is
+    # from our own records, never from anything in the URL.
+    try:
+        payment=Payment.objects.get(order_id=param_dict["razorpay_order_id"])
+    except Payment.DoesNotExist:
+        return render(request, "status.html", {'status': False})
+    payment.razorpay_payment_id=param_dict["razorpay_payment_id"]
+    payment.paid=True
+    payment.save()
+    orders=Order.objects.filter(order_id=param_dict["razorpay_order_id"])
+    buyer=orders[0].user if orders else None
+    orders.update(payment_status="paid")
+    if buyer:
+        Cart.objects.filter(user=buyer).delete()
+    return render(request,"status.html",{'status':True})
 
 @login_required()
 def order_view(request):

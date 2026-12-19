@@ -1,0 +1,23 @@
+# Secrets
+.env
+
+# Local database (contains customer data)
+*.sqlite3
+*.sqlite3-journal
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# Collected static files (built on the server)
+staticfiles/
+
+# IDE / OS
+.idea/workspace.xml
+.idea/shelf/
+.vscode/
+.DS_Store
+Thumbs.db

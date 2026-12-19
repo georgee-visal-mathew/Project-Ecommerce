@@ -23,7 +23,7 @@ urlpatterns = [path('addtocart/<int:i>',views.add_to_cart,name='add_to_cart'),
                path('cartminus/<int:i>',views.cart_minus,name='cartminus'),
                path('carttrash/<int:i>',views.cart_trash,name='carttrash'),
                path('placeorder',views.place_order,name='placeorder'),
-               path('status/<u>',views.payment_status,name='status'),
+               path('status',views.payment_status,name='status'),
                path("orderview",views.order_view,name="orderview"),
 
 ]
