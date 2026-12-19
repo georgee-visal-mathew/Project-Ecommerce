@@ -3,3 +3,10 @@ Pillow>=10.0
 razorpay>=1.4
 setuptools  # razorpay imports pkg_resources
 python-dotenv>=1.0
+
+# Production
+gunicorn>=23.0
+whitenoise>=6.7
+dj-database-url>=2.2
+psycopg[binary]>=3.2
+django-storages[s3]>=1.14

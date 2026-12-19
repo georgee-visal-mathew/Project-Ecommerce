@@ -1,0 +1,432 @@
+[
+{
+  "model": "shop.categories",
+  "pk": 1,
+  "fields": {
+    "name": "Mobiles",
+    "image": "images/CKS-Mobiles-000140_1-1663849255.jpg",
+    "desc": "Stay connected and productive on the go with our state-of-the-art mobile devices. Experience unparalleled performance, stunning visuals, and long-lasting battery life. Elevate your mobile experience with our latest technology at your fingertips.",
+    "offprice": "Upto 40% off"
+  }
+},
+{
+  "model": "shop.categories",
+  "pk": 2,
+  "fields": {
+    "name": "Fashion",
+    "image": "images/pexels-jmendezrf-1536619.jpg",
+    "desc": "Step into style with our latest fashion collection. Discover the perfect blend of contemporary trends and timeless elegance, designed to make you stand out. Elevate your wardrobe with pieces that inspire confidence and sophistication.",
+    "offprice": "From ₹499"
+  }
+},
+{
+  "model": "shop.categories",
+  "pk": 3,
+  "fields": {
+    "name": "Toys",
+    "image": "images/istockphoto-178893038-612x612.jpg",
+    "desc": "Unleash the magic of playtime with our exciting range of toys. From educational puzzles to imaginative playsets, our collection sparks creativity and joy. Crafted with safety and quality in mind, each toy is designed to inspire and entertain. Bring endless fun and adventure into your child's world with our carefully curated toys.",
+    "offprice": "Upto 30% off"
+  }
+},
+{
+  "model": "shop.categories",
+  "pk": 4,
+  "fields": {
+    "name": "Electronics",
+    "image": "images/istockphoto-1211554164-612x612.jpg",
+    "desc": "Discover the future of technology with our cutting-edge electronics collection. From innovative gadgets to high-performance devices, our range is designed to enhance your lifestyle. Experience unparalleled quality and reliability with products that keep you connected and entertained. Elevate your tech game with our latest electronics, crafted for modern living.",
+    "offprice": "Upto 50% off"
+  }
+},
+{
+  "model": "shop.categories",
+  "pk": 5,
+  "fields": {
+    "name": "Footwear",
+    "image": "images/pexels-webdonut-19090.jpg",
+    "desc": "Step into comfort and style with our exclusive footwear collection. From trendy sneakers to elegant formal shoes, our range caters to every occasion. Experience superior craftsmanship and durability in every pair. Elevate your wardrobe with our stylish and comfortable footwear, designed for modern living.",
+    "offprice": "From ₹699"
+  }
+},
+{
+  "model": "shop.categories",
+  "pk": 6,
+  "fields": {
+    "name": "Nutrition",
+    "image": "images/at_cover_6321_1542778433_img-800.jpg",
+    "desc": "Fuel your body with our premium nutrition products. From vitamins and supplements to protein powders and health snacks, our range supports your wellness journey. Each product is carefully formulated to provide essential nutrients and boost your overall health. Elevate your well-being with our high-quality, trusted nutrition solutions.",
+    "offprice": "Upto 25% off"
+  }
+},
+{
+  "model": "shop.categories",
+  "pk": 7,
+  "fields": {
+    "name": "Grocery",
+    "image": "images/90bc0c906fc30587b4863d0e6089f364.jpg",
+    "desc": "Discover the convenience and quality of our grocery collection. From fresh produce to pantry staples, we offer everything you need to create delicious meals at home. Our carefully selected products ensure you get the best in taste and nutrition. Elevate your grocery shopping experience with our wide range of high-quality, everyday essentials.",
+    "offprice": "From ₹299"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 1,
+  "fields": {
+    "name": "Apple iPhone 15 Pro Max(256GB)",
+    "desc": "Experience the pinnacle of innovation with the iPhone 15 Pro Max 256GB. Featuring a stunning design, advanced camera system, and lightning-fast performance, this device redefines what a smartphone can do. Enjoy ample storage for all your apps, photos, and videos, ensuring you never miss a moment. Elevate your mobile experience with the latest in Apple's cutting-edge technology.",
+    "image": "media/products/Apple-iPhone-15-Pro-Max_-blue-titanium_featured-image-packshot-review-1024x691.jpg",
+    "price": "160000.00",
+    "stock": 19,
+    "available": true,
+    "created": "2024-07-16T18:47:20.141Z",
+    "updated": "2024-07-23T20:10:48.666Z",
+    "category": 1
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 2,
+  "fields": {
+    "name": "Google Pixel 7 (Snow, 128 GB)",
+    "desc": "Discover the power and elegance of the Google Pixel 7 (Snow, 128 GB). With its sleek design and advanced features, this smartphone offers seamless performance and exceptional camera quality. Enjoy ample storage for all your photos, apps, and media, ensuring you stay connected and entertained. Elevate your everyday tech experience with the latest innovation from Google.",
+    "image": "media/products/6546092cv2d.jpg",
+    "price": "34999.00",
+    "stock": 10,
+    "available": true,
+    "created": "2024-07-16T18:54:07.198Z",
+    "updated": "2024-07-23T20:11:04.814Z",
+    "category": 1
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 3,
+  "fields": {
+    "name": "Nothing Phone(2) (White,128GB)",
+    "desc": "Experience the unique design and powerful performance of the Nothing Phone (2) (White, 128 GB). With 8 GB of RAM, this smartphone ensures smooth multitasking and fast processing for all your apps and games. The sleek white finish adds a touch of elegance to your tech collection. Elevate your mobile experience with the innovative features and standout style of the Nothing Phone (2).",
+    "image": "media/products/WUG44TiJpgsiBXTz3rD6yJ.jpg",
+    "price": "33999.00",
+    "stock": 15,
+    "available": true,
+    "created": "2024-07-16T18:57:18.064Z",
+    "updated": "2024-07-16T18:57:18.065Z",
+    "category": 1
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 4,
+  "fields": {
+    "name": "SAMSUNG Galaxy S24 5G (256GB)",
+    "desc": "Embrace the future with the SAMSUNG Galaxy S24 5G (Amber Yellow, 256 GB). Equipped with 8 GB of RAM, this smartphone delivers fast and seamless performance for all your needs. The striking Amber Yellow color and advanced 5G connectivity make a bold statement. Elevate your tech experience with the cutting-edge features and stunning design of the Galaxy S24.",
+    "image": "media/products/galaxy-s24-highlights-comparison-mo.jpg",
+    "price": "79999.00",
+    "stock": 9,
+    "available": true,
+    "created": "2024-07-16T19:00:36.176Z",
+    "updated": "2024-07-16T19:00:36.176Z",
+    "category": 1
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 5,
+  "fields": {
+    "name": "Allen Solly Men Solid Polo",
+    "desc": "Upgrade your wardrobe with the Allen Solly Men Solid Polo. Crafted from premium materials, this classic polo offers both comfort and style. Its versatile design makes it perfect for any occasion, whether casual or semi-formal. Elevate your fashion game with the timeless elegance of Allen Solly.",
+    "image": "media/products/1000013583317-Black-Black-1000013583317_01-2100.jpg",
+    "price": "899.00",
+    "stock": 23,
+    "available": true,
+    "created": "2024-07-16T19:05:41.130Z",
+    "updated": "2024-07-19T11:21:16.310Z",
+    "category": 2
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 6,
+  "fields": {
+    "name": "ADIDAS  Printed Men Shorts",
+    "desc": "Step up your athletic style with ADIDAS Printed Men Shorts. Designed for comfort and performance, these shorts feature a bold print that stands out. Perfect for workouts or casual wear, they offer superior breathability and a great fit. Elevate your active wardrobe with the quality and style of ADIDAS.",
+    "image": "media/products/4d64a3df-6e80-452f-80e9-7d8389e5b3d91698927417012-ADIDAS-Men-Shorts-30916_TrsG8nO.jpg",
+    "price": "789.00",
+    "stock": 18,
+    "available": true,
+    "created": "2024-07-16T19:08:45.560Z",
+    "updated": "2024-07-20T12:25:34.721Z",
+    "category": 2
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 7,
+  "fields": {
+    "name": "Qissa Women Embroidered Kurta",
+    "desc": "Enhance your ethnic collection with the Qissa Women Embroidered Cotton Kurta. Crafted from soft, breathable cotton, this kurta features intricate embroidery that adds a touch of elegance. Perfect for both casual and festive occasions, it combines comfort with traditional style. Elevate your wardrobe with this beautiful and versatile piece from Qissa",
+    "image": "media/products/61wy8y9ylgl-uy741-.jpg",
+    "price": "2599.00",
+    "stock": 7,
+    "available": true,
+    "created": "2024-07-16T19:13:06.496Z",
+    "updated": "2024-07-20T16:43:03.824Z",
+    "category": 2
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 8,
+  "fields": {
+    "name": "Leotude Women Tees (pack of 3)",
+    "desc": "Refresh your casual wardrobe with the Leotude Women Tees (Pack of 3). Each tee is crafted from soft, breathable fabric for all-day comfort. Featuring versatile designs, these tees are perfect for layering or wearing on their own. Elevate your everyday style with this essential pack from Leotude.",
+    "image": "media/products/81dssu7tmL._AC_UY1100_.jpg",
+    "price": "1185.00",
+    "stock": 6,
+    "available": true,
+    "created": "2024-07-16T19:16:53.120Z",
+    "updated": "2024-07-16T19:16:53.120Z",
+    "category": 2
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 9,
+  "fields": {
+    "name": "frendo Off Roader Truck Toy",
+    "desc": "Unleash adventure with the Frendo Off Roader Truck Toy. Built for rugged play, this toy truck features durable construction and realistic details. Perfect for indoor and outdoor fun, it sparks creativity and excitement in young explorers. Elevate playtime with the thrill of off-road adventures with Frendo.",
+    "image": "media/products/61WG4mynvKL._AC_UF10001000_QL80_.jpg",
+    "price": "1375.00",
+    "stock": 4,
+    "available": true,
+    "created": "2024-07-16T19:21:09.074Z",
+    "updated": "2024-07-20T17:03:10.995Z",
+    "category": 3
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 10,
+  "fields": {
+    "name": "FOOFII Cute Panda Toy",
+    "desc": "Bring joy to playtime with the FOOFII Cute Panda Toy. Adorably designed and soft to the touch, this toy is perfect for cuddling and imaginative play. Ideal for children of all ages, it encourages creativity and companionship. Elevate your child's fun with this delightful addition to their toy collection.",
+    "image": "media/products/510y3YBXpdL.jpg",
+    "price": "300.00",
+    "stock": 18,
+    "available": true,
+    "created": "2024-07-16T19:24:22.178Z",
+    "updated": "2024-07-23T21:51:06.539Z",
+    "category": 3
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 11,
+  "fields": {
+    "name": "FUNSKOOL Monopoly Board",
+    "desc": "Experience timeless fun with the FUNSKOOL Monopoly Board. This classic board game offers hours of strategic gameplay and family entertainment. Perfect for game nights or gatherings, it combines luck and skill in buying, trading, and dominating the board. Elevate your gaming experience with the iconic Monopoly Board from FUNSKOOL.",
+    "image": "media/products/Funskool-Monopoly-Deluxe.jpg",
+    "price": "843.00",
+    "stock": 24,
+    "available": true,
+    "created": "2024-07-16T19:27:43.597Z",
+    "updated": "2024-07-20T17:03:12.927Z",
+    "category": 3
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 12,
+  "fields": {
+    "name": "ASUS Vivobook Pro 15",
+    "desc": "Discover enhanced productivity with the ASUS Vivobook Pro 15. Featuring powerful performance and a sleek design, this laptop is perfect for professionals and creatives alike. Enjoy stunning visuals and seamless multitasking with its advanced features and high-resolution display. Elevate your work and creativity with the reliability and innovation of the ASUS Vivobook Pro 15.",
+    "image": "media/products/asus-vivobook-go-e1504fa-bq202w-portatil-156-ryzen-3-7320-8gb-256gb-ssd-w11.jpg",
+    "price": "69000.00",
+    "stock": 8,
+    "available": true,
+    "created": "2024-07-16T19:30:26.163Z",
+    "updated": "2024-07-20T18:56:53.798Z",
+    "category": 4
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 13,
+  "fields": {
+    "name": "GoPro HERO12",
+    "desc": "Capture life's adventures in stunning detail with the GoPro HERO12. Featuring cutting-edge technology and rugged design, this action camera delivers high-performance footage in any environment. With advanced features like image stabilization and 4K video recording, it's perfect for adrenaline junkies and content creators alike. Elevate your storytelling with the GoPro HERO12 and document every moment with clarity and precision.",
+    "image": "media/products/GoPro-HERO12-Black-Camera.png",
+    "price": "38990.00",
+    "stock": 23,
+    "available": true,
+    "created": "2024-07-16T19:32:34.723Z",
+    "updated": "2024-07-20T16:47:24.688Z",
+    "category": 4
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 14,
+  "fields": {
+    "name": "Xbox Series X 1024 GB",
+    "desc": "Immerse yourself in next-gen gaming with the Xbox Series X 1024 GB. With unparalleled processing power and stunning graphics, this console delivers a seamless gaming experience. Enjoy lightning-fast load times and immersive gameplay in 4K resolution. Elevate your gaming setup with the Xbox Series X and unleash the power of cutting-edge technology",
+    "image": "media/products/microsoft-xbox-series-x-1024-gb-black.jpg",
+    "price": "51990.00",
+    "stock": 5,
+    "available": true,
+    "created": "2024-07-16T19:34:18.193Z",
+    "updated": "2024-07-16T19:34:18.193Z",
+    "category": 4
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 15,
+  "fields": {
+    "name": "Voltas 1.5 Ton 5 Star Split AC",
+    "desc": "Stay cool and comfortable with the Voltas 1.5 Ton 5 Star Split Inverter AC. Designed for efficiency and performance, this AC unit ensures rapid cooling while saving energy. Enjoy a quieter and more comfortable indoor environment with its advanced inverter technology. Elevate your home comfort with Voltas, trusted for its reliability and innovation in cooling solutions.",
+    "image": "media/products/61I6cDHskWL.jpg",
+    "price": "40989.00",
+    "stock": 13,
+    "available": true,
+    "created": "2024-07-16T19:36:04.487Z",
+    "updated": "2024-07-16T19:36:04.487Z",
+    "category": 4
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 16,
+  "fields": {
+    "name": "PUMA  Zod Runner Shoe",
+    "desc": "Experience the ultimate in comfort and style with the PUMA Zod Runner. Designed for performance and everyday wear, these shoes combine sleek design with responsive cushioning. Perfect for running or casual outings, they offer durability and a modern look. Elevate your footwear collection with the dynamic energy of PUMA's Zod Runner.",
+    "image": "media/products/images.jpeg",
+    "price": "1278.00",
+    "stock": 39,
+    "available": true,
+    "created": "2024-07-16T19:38:52.018Z",
+    "updated": "2024-07-16T19:38:52.018Z",
+    "category": 5
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 17,
+  "fields": {
+    "name": "CROCS Men BAYABAND Clogs",
+    "desc": "Step into comfort and style with the CROCS Men BAYABAND Clogs. Designed for all-day wear, these clogs feature a lightweight and cushioned design for maximum comfort. Perfect for indoor and outdoor activities, they offer versatility and ease of wear. Elevate your casual footwear collection with the classic comfort of CROCS",
+    "image": "media/products/images_1.jpeg",
+    "price": "2879.00",
+    "stock": 16,
+    "available": true,
+    "created": "2024-07-16T19:41:50.990Z",
+    "updated": "2024-07-23T21:38:53.906Z",
+    "category": 5
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 18,
+  "fields": {
+    "name": "BATA Running Shoes For Women",
+    "desc": "Boost your fitness routine with BATA Running Shoes for Women. Engineered for comfort and performance, these shoes provide excellent support and cushioning. Perfect for jogging or gym sessions, they offer durability and a stylish design. Elevate your workouts with the reliable quality and comfort of BATA running shoes.",
+    "image": "media/products/5282200_1.jpg",
+    "price": "1900.00",
+    "stock": 12,
+    "available": true,
+    "created": "2024-07-16T19:44:06.431Z",
+    "updated": "2024-07-16T19:44:06.431Z",
+    "category": 5
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 19,
+  "fields": {
+    "name": "AYUVYA i-Gain",
+    "desc": "Transform your wellness journey with AYUVYA i-Gain, a premium nutrition product designed to support your health goals. Packed with essential nutrients and crafted for optimal absorption, it offers a natural way to enhance vitality and well-being. Elevate your daily nutrition with AYUVYA i-Gain and discover a healthier, more energized you.",
+    "image": "media/products/510B39Tj6kL._AC_.jpg",
+    "price": "740.00",
+    "stock": 14,
+    "available": true,
+    "created": "2024-07-16T19:46:43.613Z",
+    "updated": "2024-07-16T19:46:43.613Z",
+    "category": 6
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 20,
+  "fields": {
+    "name": "HORLICKS Nutrition Drink",
+    "desc": "Replenish your energy and nourish your body with HORLICKS Nutrition Drink. Packed with essential vitamins and minerals, this wholesome beverage supports your daily nutritional needs. Enjoy its delicious flavor and benefit from its proven health benefits. Elevate your daily routine with HORLICKS Nutrition Drink and feel the difference in your vitality and well-being.",
+    "image": "media/products/Standard-Horlicks-Health-And-Nutrition-Drink-Jar-1000gm.jpg",
+    "price": "570.00",
+    "stock": 21,
+    "available": true,
+    "created": "2024-07-16T19:48:40.226Z",
+    "updated": "2024-07-23T21:51:13.722Z",
+    "category": 6
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 21,
+  "fields": {
+    "name": "Tata Tea Premium",
+    "desc": "Indulge in the rich flavor and refreshing aroma of Tata Tea Premium. Sourced from the finest tea gardens, this blend offers a unique taste experience. Enjoy a cup of rejuvenation with every sip, crafted to elevate your tea-drinking moments. Discover the quality and tradition of Tata Tea Premium, perfect for tea enthusiasts.",
+    "image": "media/products/1kg-tata-tea-premium.jpeg",
+    "price": "132.00",
+    "stock": 66,
+    "available": true,
+    "created": "2024-07-16T19:50:36.499Z",
+    "updated": "2024-07-16T19:50:36.499Z",
+    "category": 7
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 22,
+  "fields": {
+    "name": "Happilo Pistachios  (200 g)",
+    "desc": "Savor the natural goodness of Happilo Pistachios (200 g). These premium pistachios are packed with flavor and nutrients, making them a perfect snack option. Enjoy their crunchy texture and rich taste, ideal for a healthy indulgence anytime. Elevate your snacking experience with BLK FOODS Pistachios and enjoy a delicious and nutritious treat.",
+    "image": "media/products/81N92ESdfpL.jpg",
+    "price": "600.00",
+    "stock": 27,
+    "available": true,
+    "created": "2024-07-16T19:55:11.057Z",
+    "updated": "2024-07-16T19:55:11.058Z",
+    "category": 7
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 23,
+  "fields": {
+    "name": "Double Horse Ponni Rice 5Kg",
+    "desc": "Experience the superior quality of Double Horse Ponni Rice, a staple for wholesome meals. Known for its distinct aroma and fluffy texture, this 5kg pack ensures freshness and flavor in every grain. Perfect for a variety of dishes, elevate your culinary creations with the trusted choice of Double Horse Ponni Rice.",
+    "image": "media/products/6031-01.jpeg",
+    "price": "615.00",
+    "stock": 43,
+    "available": true,
+    "created": "2024-07-16T19:57:25.700Z",
+    "updated": "2024-07-16T19:57:25.700Z",
+    "category": 7
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 24,
+  "fields": {
+    "name": "Saffola Gold  Cooking oil",
+    "desc": "Elevate your cooking with Saffola Gold Cooking Oil, a heart-friendly choice enriched with natural antioxidants. Ideal for everyday cooking, it ensures a light and balanced taste while promoting heart health. Experience the goodness of Saffola Gold and create delicious meals with the assurance of a healthier choice.",
+    "image": "media/products/61MyJMYmBYL.jpg",
+    "price": "594.00",
+    "stock": 41,
+    "available": true,
+    "created": "2024-07-16T19:59:52.580Z",
+    "updated": "2024-07-16T19:59:52.580Z",
+    "category": 7
+  }
+}
+]

@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 import os
 from pathlib import Path
 
+import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -39,6 +40,12 @@ ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG else ''
 # Full origins such as https://shop.example.com; needed for forms when served over HTTPS.
 CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
 
+# On Render, the site's own *.onrender.com address is allowed automatically.
+RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_EXTERNAL_HOSTNAME}')
+
 RAZORPAY_KEY_ID = os.environ.get('RAZORPAY_KEY_ID', '')
 RAZORPAY_KEY_SECRET = os.environ.get('RAZORPAY_KEY_SECRET', '')
 
@@ -63,11 +70,11 @@ INSTALLED_APPS = [
     'shop',
     'cart',
     'search',
-    'razorpay'
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # serves CSS/JS/images efficiently in production
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -97,20 +104,62 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'ecommerce.wsgi.application'
-STATICFILES_DIRS=[os.path.join(BASE_DIR,'static'),]
-MEDIA_ROOT=os.path.join(BASE_DIR,'media')
-MEDIA_URL='/media/'
 LOGIN_URL='shop:userlogin'
 
+# --- Static files (the site's own CSS, JS, images) ---
+STATICFILES_DIRS=[os.path.join(BASE_DIR,'static'),]
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # filled by "manage.py collectstatic" on the server
 
-# Database
-# https://docs.djangoproject.com/en/5.0/ref/settings/#databases
+# --- Media (product and category images uploaded in the admin) ---
+# The "media" folder in the repo holds the starting catalogue images. On a server,
+# uploads must go somewhere that survives redeploys: either a persistent disk
+# (set MEDIA_ROOT to its path) or S3-compatible cloud storage (set the AWS_* values).
+MEDIA_ROOT = os.environ.get('MEDIA_ROOT') or os.path.join(BASE_DIR, 'media')
+MEDIA_URL = '/media/'
+SEED_MEDIA_DIR = BASE_DIR / 'media'
 
+USE_S3_MEDIA = bool(os.environ.get('AWS_STORAGE_BUCKET_NAME'))
+if USE_S3_MEDIA:
+    AWS_STORAGE_BUCKET_NAME = os.environ['AWS_STORAGE_BUCKET_NAME']
+    AWS_S3_ENDPOINT_URL = os.environ.get('AWS_S3_ENDPOINT_URL') or None  # e.g. Cloudflare R2's endpoint
+    AWS_S3_REGION_NAME = os.environ.get('AWS_S3_REGION_NAME') or None
+    AWS_S3_CUSTOM_DOMAIN = os.environ.get('AWS_S3_CUSTOM_DOMAIN') or None  # public URL host for the bucket
+    AWS_QUERYSTRING_AUTH = not AWS_S3_CUSTOM_DOMAIN  # signed links unless the bucket is served publicly
+    AWS_S3_FILE_OVERWRITE = False
+    AWS_LOCATION = os.environ.get('AWS_LOCATION', 'media')
+    media_storage = {'BACKEND': 'storages.backends.s3.S3Storage'}
+else:
+    media_storage = {'BACKEND': 'django.core.files.storage.FileSystemStorage'}
+
+STORAGES = {
+    'default': media_storage,
+    'staticfiles': {
+        'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage' if DEBUG
+        else 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
+
+# Serve uploaded images from Django itself when there is no cloud storage.
+# Fine for a small shop on a persistent disk; cloud storage scales better.
+SERVE_MEDIA = DEBUG or (not USE_S3_MEDIA and os.environ.get('SERVE_MEDIA', 'True').lower() in ('1', 'true', 'yes'))
+
+
+# --- Database ---
+# Locally: SQLite file. On a server: set DATABASE_URL (e.g. postgres://user:pass@host:5432/dbname).
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+        conn_health_checks=True,
+    )
+}
+
+# Errors go to the server log (on Render: the Logs tab).
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'root': {'handlers': ['console'], 'level': 'WARNING'},
 }
 
 
