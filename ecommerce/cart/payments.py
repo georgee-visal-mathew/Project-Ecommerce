@@ -15,6 +15,7 @@ from django.db import transaction
 from django.db.models import F
 from django.db.models.functions import Greatest
 
+from cart.emails import send_order_emails
 from cart.models import Cart, Order, Payment
 from shop.models import Product
 
@@ -55,4 +56,6 @@ def mark_order_paid(razorpay_order_id, razorpay_payment_id, amount=None):
         Order.objects.filter(order_id=razorpay_order_id).update(payment_status="paid")
         if orders:
             Cart.objects.filter(user=orders[0].user, product_id__in=[o.product_id for o in orders]).delete()
+        # Only once the payment is safely saved; runs exactly once per order.
+        transaction.on_commit(lambda: send_order_emails(razorpay_order_id))
     return True

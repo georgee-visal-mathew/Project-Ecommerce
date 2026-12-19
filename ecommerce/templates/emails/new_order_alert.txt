@@ -1,0 +1,21 @@
+{% autoescape off %}New paid order on {{ shop.name }}.
+
+Order reference: {{ order_ref }}
+Razorpay payment: {{ payment_id }}
+Paid: Rs. {{ total }}
+Date: {{ order_date|date:"j F Y, g:i A" }}
+
+Customer: {{ customer_name }} ({{ customer_username }}){% if customer_email %}
+Email: {{ customer_email }}{% endif %}
+Phone: {{ address.phone }}
+
+Items:
+{% for o in orders %}- {{ o.product.name }} x {{ o.no_of_items }} @ Rs. {{ o.price_each }} = Rs. {{ o.total }}  (stock left: {{ o.product.stock }})
+{% endfor %}
+Ship to:
+{{ address.address }}
+Pincode: {{ address.pincode }}{% if address.landmark %}
+Landmark: {{ address.landmark }}{% endif %}
+{% if admin_url %}
+Manage orders: {{ admin_url }}{% endif %}
+{% endautoescape %}

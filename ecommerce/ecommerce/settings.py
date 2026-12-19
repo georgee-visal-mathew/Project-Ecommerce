@@ -69,6 +69,29 @@ SHOP = {
 }
 SHOP_REQUIRED_DETAILS = ('legal_name', 'email', 'phone', 'address', 'jurisdiction')
 
+# The site's public address, used for links in emails. Render provides RENDER_EXTERNAL_URL.
+SITE_URL = (os.environ.get('SITE_URL') or os.environ.get('RENDER_EXTERNAL_URL') or '').rstrip('/')
+
+# --- Email (order confirmations and new-order alerts) ---
+# Works with any SMTP service (Brevo, Gmail, Zoho, Amazon SES...). Without EMAIL_HOST,
+# emails are printed to the console instead of sent, which is handy on your own PC.
+EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
+if EMAIL_HOST:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+    EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+    EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+    EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() in ('1', 'true', 'yes')
+    EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', 'False').lower() in ('1', 'true', 'yes')
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+EMAIL_TIMEOUT = 10  # seconds; a slow mail server must never hold up a payment confirmation
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL') or (
+    f"{SHOP['name']} <{SHOP['email']}>" if SHOP['email'] else 'webmaster@localhost')
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+# Where new-order alerts go; defaults to the shop's contact email.
+SHOP_ORDER_ALERT_EMAIL = os.environ.get('SHOP_ORDER_ALERT_EMAIL') or SHOP['email']
+
 if not DEBUG:
     # The live site should only be reachable over HTTPS.
     SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', 'True').lower() in ('1', 'true', 'yes')

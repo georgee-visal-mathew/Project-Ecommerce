@@ -35,6 +35,7 @@ Render is set up out of the box through [`render.yaml`](render.yaml).
    | `SHOP_EMAIL` / `SHOP_PHONE` | The support email and phone customers should use |
    | `SHOP_ADDRESS` | Your full business address |
    | `SHOP_JURISDICTION_CITY` | The city whose courts handle disputes (usually where the business is registered) |
+   | `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | Your email service's SMTP details. See [Order emails](#order-emails) below. |
    | `DJANGO_SUPERUSER_USERNAME` | The admin login you want |
    | `DJANGO_SUPERUSER_EMAIL` | Your email |
    | `DJANGO_SUPERUSER_PASSWORD` | A strong password (used only the first time, to create the admin) |
@@ -66,6 +67,28 @@ can be run by hand: `python manage.py reconcile_payments --days 14`). If a custo
 they paid but their order isn't under **My Orders**, run that command from the Render
 **Shell** tab.
 
+### Order emails
+
+When an order is paid, the customer gets a confirmation email and you get a new-order
+alert (sent to `SHOP_ORDER_ALERT_EMAIL`, or `SHOP_EMAIL` if that isn't set). Any service
+that offers SMTP works. Two common choices (check the provider's own SMTP page for the
+current details and sending limits):
+
+| | Brevo (free tier available) | Gmail |
+|---|---|---|
+| `EMAIL_HOST` | `smtp-relay.brevo.com` | `smtp.gmail.com` |
+| `EMAIL_PORT` | `587` | `587` |
+| `EMAIL_HOST_USER` | Your Brevo SMTP login | Your Gmail address |
+| `EMAIL_HOST_PASSWORD` | A Brevo SMTP key | A Google **app password** (needs 2-Step Verification), not your normal password |
+| `DEFAULT_FROM_EMAIL` | `ShOpkart <orders@yourdomain.com>` (a sender you've verified in Brevo) | `ShOpkart <you@gmail.com>` |
+
+Gmail is fine to start with but has a daily sending limit and is more likely to land in
+spam; a service like Brevo with your own domain is better for a real shop.
+
+To test: place a test order and check both inboxes. If nothing arrives, the Render
+**Logs** tab shows the error. A failed email never affects the payment or the order.
+Running locally without `EMAIL_HOST`, the emails are printed in the terminal instead.
+
 ### Your own domain
 
 In the Render service: **Settings → Custom Domains**, add e.g. `shop.example.com` and
@@ -74,6 +97,7 @@ follow the DNS instructions. Then add, under **Environment**:
 ```
 ALLOWED_HOSTS=shop.example.com
 CSRF_TRUSTED_ORIGINS=https://shop.example.com
+SITE_URL=https://shop.example.com
 ```
 
 Once HTTPS works on the domain, you can turn on HSTS (browsers will then refuse plain

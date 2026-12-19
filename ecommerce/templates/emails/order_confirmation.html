@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order confirmed</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif;color:#222;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f4;padding:24px 0;">
+<tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:8px;overflow:hidden;">
+    <tr><td style="background:#212529;color:#ffffff;padding:20px 24px;font-size:22px;font-weight:bold;">{{ shop.name }}</td></tr>
+    <tr><td style="padding:24px;">
+        <p style="font-size:18px;margin:0 0 12px;">Hi {{ customer_name }},</p>
+        <p style="margin:0 0 16px;">Thank you for your order! Your payment was successful and your order is confirmed.</p>
+        <p style="margin:0 0 16px;color:#555;font-size:14px;">
+            Order reference: <strong>{{ order_ref }}</strong><br>
+            Order date: {{ order_date|date:"j F Y, g:i A" }}
+        </p>
+        <table role="presentation" width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-size:14px;">
+            <tr style="background:#f8f9fa;text-align:left;">
+                <th style="border-bottom:1px solid #ddd;">Item</th>
+                <th style="border-bottom:1px solid #ddd;text-align:center;">Qty</th>
+                <th style="border-bottom:1px solid #ddd;text-align:right;">Price</th>
+                <th style="border-bottom:1px solid #ddd;text-align:right;">Total</th>
+            </tr>
+            {% for o in orders %}
+            <tr>
+                <td style="border-bottom:1px solid #eee;">{{ o.product.name }}</td>
+                <td style="border-bottom:1px solid #eee;text-align:center;">{{ o.no_of_items }}</td>
+                <td style="border-bottom:1px solid #eee;text-align:right;">₹{{ o.price_each }}</td>
+                <td style="border-bottom:1px solid #eee;text-align:right;">₹{{ o.total }}</td>
+            </tr>
+            {% endfor %}
+            <tr>
+                <td colspan="3" style="text-align:right;font-weight:bold;">Total paid</td>
+                <td style="text-align:right;font-weight:bold;">₹{{ total }}</td>
+            </tr>
+        </table>
+        <p style="margin:20px 0 4px;font-weight:bold;">Delivering to</p>
+        <p style="margin:0 0 16px;font-size:14px;line-height:1.5;">
+            {{ address.address|linebreaksbr }}<br>
+            Pincode: {{ address.pincode }}{% if address.landmark %}<br>Landmark: {{ address.landmark }}{% endif %}<br>
+            Phone: {{ address.phone }}
+        </p>
+        <p style="margin:0 0 16px;font-size:14px;">We usually dispatch orders within {{ shop.dispatch_days }}, and delivery takes {{ shop.shipping_days }} after that.</p>
+        {% if orders_url %}
+        <p style="margin:0 0 20px;"><a href="{{ orders_url }}" style="background:#ffc107;color:#000;text-decoration:none;padding:10px 18px;border-radius:20px;display:inline-block;">View my orders</a></p>
+        {% endif %}
+        <p style="margin:0;font-size:14px;color:#555;">Need help? Just reply to this email{% if shop.phone %} or call {{ shop.phone }}{% endif %}.</p>
+    </td></tr>
+    <tr><td style="background:#f8f9fa;color:#777;font-size:12px;padding:16px 24px;">
+        {% if shop.legal_name %}{{ shop.legal_name }}{% else %}{{ shop.name }}{% endif %}{% if shop.address %} · {{ shop.address }}{% endif %}
+    </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

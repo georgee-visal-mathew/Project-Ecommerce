@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from shop.checks import shop_details_check
+from shop.checks import email_check, shop_details_check
 
 from shop.models import Categories, Product
 
@@ -75,6 +75,14 @@ class PolicyPagesTests(TestCase):
     @override_settings(SHOP=FILLED)
     def test_deploy_check_quiet_when_details_set(self):
         self.assertEqual(shop_details_check(None), [])
+
+    @override_settings(DEBUG=False, EMAIL_HOST='')
+    def test_deploy_check_warns_without_email(self):
+        self.assertEqual([w.id for w in email_check(None)], ['shop.W002'])
+
+    @override_settings(DEBUG=False, EMAIL_HOST='smtp.example.com')
+    def test_deploy_check_quiet_with_email(self):
+        self.assertEqual(email_check(None), [])
 
 
 class AccountTests(TestCase):

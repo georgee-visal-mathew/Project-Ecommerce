@@ -4,6 +4,8 @@ import json
 from io import StringIO
 from unittest import mock
 
+from django.conf import settings
+from django.core import mail
 from django.core.management import call_command
 
 from django.contrib.auth.models import User
@@ -312,3 +314,90 @@ class WebhookAndReconcileTests(TestCase):
         out = self.reconcile(error=Exception('timeout'))
         self.assertFalse(self.is_paid())
         self.assertIn('could not be checked', out)
+
+
+SHOP_FOR_EMAIL = {**settings.SHOP, 'name': 'ShOpkart', 'legal_name': 'Test Traders',
+                  'email': 'help@test-traders.example', 'phone': '+91 90000 00000'}
+
+
+@override_settings(RAZORPAY_KEY_ID=TEST_KEY_ID, RAZORPAY_KEY_SECRET=TEST_SECRET,
+                   RAZORPAY_WEBHOOK_SECRET=WEBHOOK_SECRET, SHOP=SHOP_FOR_EMAIL,
+                   SHOP_ORDER_ALERT_EMAIL='owner@test-traders.example', SITE_URL='https://shop.example.com')
+class OrderEmailTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user('buyer', 'buyer@example.com', 'pw-buyer-123!',
+                                             first_name='Asha', last_name='Nair')
+        cat = Categories.objects.create(name='Phones', offprice='10%')
+        self.product = Product.objects.create(name='Phone', price=100, stock=5, category=cat)
+        Payment.objects.create(name='buyer', amount=20000, order_id='order_e')
+        Order.objects.create(user=self.user, product=self.product, no_of_items=2, unit_price=100,
+                             phone=9876543210, address='12 Main Street', pincode=682001,
+                             landmark='Near park', order_id='order_e')
+
+    def pay(self, payment_id='pay_e'):
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(reverse('cart:status'), {
+                'razorpay_order_id': 'order_e', 'razorpay_payment_id': payment_id,
+                'razorpay_signature': sign('order_e', payment_id)})
+
+    def test_paid_order_sends_confirmation_and_alert(self):
+        self.pay()
+        self.assertEqual(len(mail.outbox), 2)
+        customer, alert = mail.outbox
+        self.assertEqual(customer.to, ['buyer@example.com'])
+        self.assertIn('order_e', customer.subject)
+        self.assertEqual(customer.reply_to, ['help@test-traders.example'])
+        for text in ('Hi Asha Nair', 'Phone x 2', 'Rs. 200.00', '12 Main Street', '682001',
+                     'https://shop.example.com/cart/orderview'):
+            self.assertIn(text, customer.body)
+        html = customer.alternatives[0][0]
+        self.assertIn('₹200.00', html)
+        self.assertIn('View my orders', html)
+
+        self.assertEqual(alert.to, ['owner@test-traders.example'])
+        self.assertEqual(alert.reply_to, ['buyer@example.com'])
+        self.assertIn('₹200.00', alert.subject)
+        for text in ('pay_e', '9876543210', 'stock left: 3', '/admin/cart/order/'):
+            self.assertIn(text, alert.body)
+
+    def test_emails_sent_once_even_if_confirmed_twice(self):
+        self.pay()
+        self.pay()
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command('reconcile_payments', stdout=StringIO())
+        self.assertEqual(len(mail.outbox), 2)
+
+    def test_webhook_confirmation_also_emails(self):
+        body = json.dumps({'event': 'payment.captured', 'payload': {'payment': {'entity': {
+            'id': 'pay_w', 'order_id': 'order_e', 'amount': 20000}}}})
+        sig = hmac.new(WEBHOOK_SECRET.encode(), body.encode(), hashlib.sha256).hexdigest()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse('cart:razorpay_webhook'), body, content_type='application/json',
+                             HTTP_X_RAZORPAY_SIGNATURE=sig)
+        self.assertEqual(len(mail.outbox), 2)
+
+    def test_customer_without_email_still_alerts_shop(self):
+        User.objects.filter(id=self.user.id).update(email='')
+        self.pay()
+        self.assertEqual([m.to for m in mail.outbox], [['owner@test-traders.example']])
+
+    def test_failed_payment_sends_nothing(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse('cart:status'), {'razorpay_order_id': 'order_e',
+                                                      'razorpay_payment_id': 'pay_x',
+                                                      'razorpay_signature': 'bad'})
+        self.assertEqual(mail.outbox, [])
+
+    def test_mail_server_down_does_not_break_payment(self):
+        with mock.patch('django.core.mail.EmailMultiAlternatives.send', side_effect=OSError('SMTP down')), \
+                self.assertLogs('cart.emails', level='ERROR') as logs:
+            resp = self.pay()
+        self.assertTrue(resp.context['status'])
+        self.assertTrue(Payment.objects.get(order_id='order_e').paid)
+        self.assertEqual(len(logs.records), 2)
+
+    @override_settings(SITE_URL='')
+    def test_no_site_url_means_no_links(self):
+        self.pay()
+        self.assertNotIn('View my orders', mail.outbox[0].alternatives[0][0])
+        self.assertNotIn('Manage orders', mail.outbox[1].body)

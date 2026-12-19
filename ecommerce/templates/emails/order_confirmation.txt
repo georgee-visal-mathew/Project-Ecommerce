@@ -1,0 +1,25 @@
+{% autoescape off %}Hi {{ customer_name }},
+
+Thank you for your order! Your payment was successful and your order is confirmed.
+
+Order reference: {{ order_ref }}
+Order date: {{ order_date|date:"j F Y, g:i A" }}
+
+{% for o in orders %}- {{ o.product.name }} x {{ o.no_of_items }} @ Rs. {{ o.price_each }} = Rs. {{ o.total }}
+{% endfor %}
+Total paid: Rs. {{ total }}
+
+Delivering to:
+{{ address.address }}
+Pincode: {{ address.pincode }}{% if address.landmark %}
+Landmark: {{ address.landmark }}{% endif %}
+Phone: {{ address.phone }}
+
+We usually dispatch orders within {{ shop.dispatch_days }}, and delivery takes {{ shop.shipping_days }} after that.
+{% if orders_url %}You can check your order any time at {{ orders_url }}
+{% endif %}
+Need help? Reply to this email{% if shop.phone %} or call {{ shop.phone }}{% endif %}.
+
+Thanks for shopping with {{ shop.name }}!
+{% if shop.legal_name %}{{ shop.legal_name }}{% endif %}
+{% endautoescape %}
